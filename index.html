@@ -1230,10 +1230,36 @@ function drawBgStatic(){ bgsx.clearRect(0,0,bgStatic.width,bgStatic.height); ret
   } else if(k==="space"){ const px=W*.74,py=H*.4,R=Math.min(W,H)*.2; c.fillStyle="rgba(220,210,255,.7)"; for(let i=0;i<140;i++){ c.fillRect((i*W*.137)%W,(i*i*37)%H,1.4,1.4);}
     const pg=c.createRadialGradient(px-R*.3,py-R*.3,R*.2,px,py,R); pg.addColorStop(0,"#3a2a6a"); pg.addColorStop(1,"#150f30"); c.fillStyle=pg; c.beginPath(); c.arc(px,py,R,0,7); c.fill();
     c.save(); c.translate(px,py); c.rotate(-.4); c.strokeStyle="rgba(177,140,255,.35)"; c.lineWidth=6; c.beginPath(); c.ellipse(0,0,R*1.7,R*.5,0,0,7); c.stroke(); c.restore(); } }
-/* motion-only ambient overlays layered OVER the AI raster art (#bgwrap); no opaque scene drawing.
-   Real scene actions per station (leaves, birds, torches, hover-cars, EQ, comet) — not generic bobbing.
+/* ===== layered WAVING scenes (16-bit, locked style #2) — sky sits still; mid and near layers
+   ripple in pixel-snapped vertical slices: "the up and down motion of everything and all".
+   Falls back to the old raster art (#bgwrap) until a station's layers load. ===== */
+const SCENE_WAVE={ cyber:[2,3], matrix:[2,3], dungeon:[2,3], space:[2,2], rain:[2,4], lofi:[2,3] };  // [midAmp,nearAmp]; default [3,5]
+let scenes={};
+function sceneFor(key){ if(scenes[key])return scenes[key];
+  const S=scenes[key]={ok:false,imgs:{}}; let left=3;
+  ["sky","mid","near"].forEach(L=>{ const im=new Image();
+    im.onload=()=>{ if(--left===0) S.ok=true; };
+    im.onerror=()=>{ S.err=true; };
+    im.src="bg/scene/"+key+"-"+L+".webp"; S.imgs[L]=im; });
+  return S; }
+function drawSceneSlices(img,t,amp,speed,xfreq,phase,W,H){
+  const s=Math.max(W/img.width,H/img.height), dh=img.height*s, ox=(W-img.width*s)/2, oy=(H-dh)/2;
+  const SL=24, n=Math.ceil(W/SL), MV=RMOT.matches?0:1;
+  for(let i=0;i<n;i++){ const sx=(i*SL-ox)/s, sw=SL/s;
+    const dy=MV? Math.round(Math.sin(t*speed+i*xfreq+phase)*amp/2)*2 : 0;
+    bctx.drawImage(img,sx,0,sw,img.height, i*SL,oy+dy,SL,dh); } }
+function drawScene(k,W,H){ const S=sceneFor(k); if(!S.ok) return false;
+  const t=performance.now()/1000, wv=SCENE_WAVE[k]||[3,5];
+  const sky=S.imgs.sky, s=Math.max(W/sky.width,H/sky.height);
+  bctx.drawImage(sky,(W-sky.width*s)/2,(H-sky.height*s)/2,sky.width*s,sky.height*s);
+  drawSceneSlices(S.imgs.mid,t,wv[0],1.1,.55,0,W,H);
+  drawSceneSlices(S.imgs.near,t,wv[1],1.35,.4,1.7,W,H);
+  return true; }
+/* motion-only ambient overlays layered OVER the scene (or the raster art while it loads);
+   real scene actions per station (leaves, birds, torches, hover-cars, EQ, comet) — not generic bobbing.
    Reduced-motion preference freezes movement while keeping the composition. */
 function bgFx(pulse){ const W=bcv.width,H=bcv.height; if(bgSec!==sectionKey||!bgReady){ bgSec=sectionKey; bgInit(); } bctx.clearRect(0,0,W,H); const k=sectionKey;
+  drawScene(k,W,H);
   const MV=RMOT.matches?0:1;                                             // motion gate
   if(k==="cyber"){ const hz=H*.82; const lx=W*.5+Math.sin(phase*.14)*W*.42; const g=bctx.createLinearGradient(lx,0,lx,hz); g.addColorStop(0,"rgba(0,229,255,.05)"); g.addColorStop(1,"rgba(0,229,255,0)"); bctx.fillStyle=g; bctx.beginPath(); bctx.moveTo(lx,0); bctx.lineTo(lx-70,hz); bctx.lineTo(lx+70,hz); bctx.closePath(); bctx.fill();
     for(const cr of bgCars){ cr.x+=cr.v*MV*(playing?1.3:.7); if(cr.x>W+80)cr.x=-80; if(cr.x<-80)cr.x=W+80;   // hover-cars streaking the skyline
