@@ -101,7 +101,7 @@ body:not(.mobile) .nowrap .chips{opacity:0;transform:translateY(4px);transition:
 body:not(.mobile) .screen:hover .chips{opacity:1;transform:none}
 
 .side{display:flex;flex-direction:column;gap:10px;min-width:0}
-.list{background:var(--pbg);border:2px solid var(--line);border-radius:12px;padding:6px;overflow-y:auto;max-height:205px; /* shortened so controls+mood stay visible without scrolling */
+.list{background:var(--pbg);border:2px solid var(--line);border-radius:12px;padding:6px;overflow-y:auto;max-height:250px;
   cursor:grab;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);
   mask-image:linear-gradient(180deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
@@ -240,29 +240,6 @@ body[data-skin="dungeon"] .shell::before,body[data-skin="dungeon"] .shell::after
   filter:blur(.4px)}
 body[data-skin="dungeon"] .shell::before{left:-20px}
 body[data-skin="dungeon"] .shell::after{right:-20px}
-
-/* mood / motivation / modes bar */
-.moodbar{display:flex;flex-direction:column;gap:4px;background:var(--pbg);border:2px solid var(--line);border-radius:12px;padding:6px 8px}
-.mrow{display:flex;align-items:center;gap:6px}
-.mlab{font-size:14px;color:var(--dim);letter-spacing:1px;width:44px;flex:none}
-.seg{display:flex;gap:3px;flex:1;min-width:0}
-.seg button{flex:1;min-width:0;font-family:'VT323',monospace;font-size:14px;line-height:1.1;color:var(--dim);cursor:pointer;
-  background:#0000;border:1px solid var(--line);border-radius:7px;padding:3px 2px;transition:all .15s;white-space:nowrap;overflow:hidden}
-.seg button:hover{color:var(--ink)}
-.seg button[aria-pressed="true"]{color:#04070f;background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent);text-shadow:none}
-.mbtn{font-family:'VT323',monospace;font-size:15px;color:var(--ink);cursor:pointer;background:#0e183866;border:1px solid var(--line);border-radius:7px;padding:3px 8px;transition:all .15s}
-.mbtn:hover{border-color:var(--accent);color:#fff}
-.mbtn.on{background:var(--accent);color:#04070f;border-color:var(--accent)}
-/* plugin-style modes menu */
-#modemenu{display:none;position:fixed;z-index:99;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--accent);
-  border-radius:10px;padding:7px;box-shadow:0 0 22px color-mix(in srgb,var(--accent) 45%,transparent),0 8px 30px #000a;
-  grid-template-columns:repeat(3,86px);gap:5px}
-#modemenu.open{display:grid}
-#modemenu button{display:flex;flex-direction:column;align-items:center;gap:2px;font-family:'VT323',monospace;font-size:14px;color:var(--ink);
-  cursor:pointer;background:#0000;border:1px solid var(--line);border-radius:8px;padding:7px 2px 5px;transition:all .12s}
-#modemenu button .ic{font-size:19px;line-height:1;font-variant-emoji:text}
-#modemenu button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
-#modemenu button[aria-pressed="true"]{background:var(--accent);color:#04070f;border-color:var(--accent)}
 
 /* tempo/detail metadata lives off the main box — desktop shows a row's BPM only on that row's hover */
 .row .meta{opacity:0;transition:opacity .15s}
@@ -437,12 +414,6 @@ body.mobile .row.active{box-shadow:inset 3px 0 0 var(--accent)}  /* soft left-ac
    decorations so nothing crowds tap targets; lofi side rails slim down */
 body.mobile .shell::before,body.mobile .shell::after{display:none}
 body.mobile[data-skin="lofi"] .shell{border-left-width:3px;border-right-width:3px}
-/* mood bar — compact but readable + tappable */
-body.mobile .moodbar{border:none;border-radius:9px;background:color-mix(in srgb,var(--pbg) 48%,transparent);padding:4px 6px;gap:3px}
-body.mobile .mlab{font-size:12px;width:38px}
-body.mobile .seg button{font-size:14px;padding:4px 1px;min-height:26px}
-body.mobile .mbtn{font-size:14px;padding:4px 6px;min-height:26px}
-body.mobile #modemenu{grid-template-columns:repeat(3,30vw);max-width:94vw}
 body.mobile .list{max-height:34vh}
 </style>
 </head>
@@ -453,7 +424,6 @@ body.mobile .list{max-height:34vh}
 <div id="vig"></div>
 <div id="rain"></div>
 <div id="cur"></div>
-<div id="modemenu" role="menu" aria-label="Modes"></div>
 <audio id="silent" loop playsinline></audio>
 <div class="wrap">
 <div class="tabs" id="tabs"></div>
@@ -485,10 +455,6 @@ body.mobile .list{max-height:34vh}
         <button class="btn ghost" id="shuffle" data-tip="Reshuffle this tune (R)">⟳&#xFE0E;</button>
         <button class="btn ghost" id="pip" data-tip="Pop out a mini player that floats over other windows">⧉&#xFE0E;</button>
         <div class="vol">VOL<input id="vol" type="range" min="0" max="100" value="62"></div>
-      </div>
-      <div class="moodbar" id="moodbar">
-        <div class="mrow"><span class="mlab" data-tip="Broad emotional direction — recomposes the music at the next clean phrase">MOOD</span><div class="seg" id="moodSeg" role="group" aria-label="Mood"></div></div>
-        <div class="mrow"><span class="mlab" data-tip="How hard the mood pushes the music">DRIVE</span><div class="seg" id="motivSeg" role="group" aria-label="Motivation intensity"></div><button class="mbtn" id="modesBtn" aria-haspopup="true" aria-expanded="false" data-tip="Specific modes — each recomposes this station its own way">✦ MODES</button><button class="mbtn" id="moodReset" data-tip="Back to neutral">RESET</button></div>
       </div>
       <div class="marquee"><span id="mqText">Every loop is freshly composed. Yes, even the questionable ones.</span></div>
     </div>
@@ -542,89 +508,6 @@ const SECFX={
   space:{amb:"drone",leadLP:2200,longpad:true,smooth:true,synthy:true,noResolve:true}, dungeon:{leadLP:2300,dark:true},
 };
 const fx=()=>SECFX[sectionKey]||{};
-
-/* ============================================================ STATION MUSICAL GRAMMARS
-   Each station family gets its own compositional grammar — melody contour, drum kit voicing,
-   bass behaviour, harmony pool, swing and long-form movement cycle — so stations no longer
-   share one musical system. Song titles seed the grammar (progression/contour/ornament pick),
-   so a title genuinely changes the composition, not just the label. */
-const GRAMMAR={
-  pixel:  { kit:"chip",   contours:["explore","riff"],  progPool:[PA,PB,PC,PD],
-            move:[{d:.9,dr:.7,l:1,b:1},{d:1,dr:1,l:1,b:1},{d:1.15,dr:1,l:1,b:1,oct:12},{d:.75,dr:.5,l:.8,b:1},{d:1.1,dr:1,l:1,b:1}] },
-  cyber:  { kit:"machine",contours:["riff","glitch"],   progPool:[[0,0,6,5],[0,6,4,5],[0,5,6,4],PE], bassMode:"off16", dark:true,
-            move:[{d:1,dr:1,l:1,b:1},{d:1.15,dr:1,l:1,b:1},{d:.7,dr:.25,l:.6,b:1},{d:1.25,dr:1,l:1,b:1}] },
-  rain:   { kit:"soft",   contours:["drift"],           progPool:[PC,[0,3,4,3],[0,5,3,0]], rest:.16,
-            move:[{d:.8,dr:.6,l:.85,b:1},{d:1,dr:1,l:1,b:1},{d:.55,dr:0,l:.6,b:1},{d:1,dr:.8,l:1,b:1}] },
-  vapor:  { kit:"soft",   contours:["lounge","drift"],  progPool:[[0,5,1,4],[0,3,1,4],PD], seventh:true,
-            move:[{d:.9,dr:.7,l:1,b:1},{d:1,dr:1,l:1,b:1},{d:.7,dr:.4,l:.7,b:1},{d:1.05,dr:1,l:1,b:1}] },
-  gameboy:{ kit:"noise",  contours:["riff","explore"],  progPool:[PB,PA,[0,4,0,5]],
-            move:[{d:1,dr:1,l:1,b:1},{d:1.15,dr:1,l:1,b:1,oct:12},{d:.85,dr:.7,l:1,b:1},{d:1.2,dr:1,l:1,b:1}] },
-  matrix: { kit:"machine",contours:["glitch","riff"],   progPool:[[0,1,0,1],[0,3,0,6],[0,6,0,5]], bassMode:"arpB", dark:true,
-            move:[{d:1,dr:1,l:1,b:1},{d:.65,dr:.4,l:.7,b:1},{d:1.2,dr:1,l:1,b:1},{d:1,dr:1,l:1,b:1,oct:12}] },
-  lofi:   { kit:"dusty",  contours:["jazz"],            progPool:[[0,5,1,4],[0,3,6,4],[1,4,0,5]], seventh:true, swing:.24, bassMode:"walk",
-            move:[{d:.9,dr:.8,l:1,b:1},{d:1,dr:1,l:1,b:1},{d:.75,dr:.6,l:.85,b:1},{d:1.05,dr:1,l:1,b:1}] },
-  forest: { kit:"soft",   contours:["airy","drift"],    progPool:[PC,PA,[0,5,2,4]],
-            move:[{d:.85,dr:.6,l:1,b:1},{d:1,dr:1,l:1,b:1},{d:.6,dr:.3,l:.7,b:1},{d:1.1,dr:1,l:1,b:1}] },
-  space:  { kit:"heart",  contours:["drone"],           progPool:[[0,0,3,3],[0,0,5,5],PC], bassMode:"drone",
-            move:[{d:.6,dr:.4,l:.7,b:1},{d:1,dr:1,l:1,b:1},{d:.4,dr:0,l:.5,b:1},{d:.9,dr:.7,l:1,b:1}] },
-  dungeon:{ kit:"toms",   contours:["omen","explore"],  progPool:[[0,1,0,4],[0,3,1,0],[0,1,3,4]], dark:true,
-            move:[{d:.9,dr:.8,l:1,b:1},{d:1,dr:1,l:1,b:1},{d:1.15,dr:1,l:1,b:1},{d:.7,dr:.5,l:.8,b:1}] },
-};
-const gram=()=>GRAMMAR[sectionKey]||GRAMMAR.pixel;
-function nameHash(n){ let h=0; for(let i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0; return h; }
-
-/* ============================================================ MOOD · MOTIVATION · MODES
-   Broad Mood direction × Motivation intensity × one specific Mode, all mapped per station via
-   a sensitivity matrix so every station answers the same feeling differently. Changes land at
-   the next clean phrase boundary (loop wrap) so playback is never interrupted. */
-const MOODS={
-  neutral:{ic:"●",nm:"NEUTRAL",tip:"no push — the station as written"},
-  driven: {ic:"▲",nm:"DRIVEN", t:.05,d:.10,p:.06,          tip:"more motivated — harder, denser"},
-  happy:  {ic:"☀",nm:"HAPPY",  t:.03,d:.05,br:2,           tip:"happier — brighter harmony"},
-  sad:    {ic:"☂",nm:"SAD",    t:-.06,d:-.08,br:-2,r:-12,am:1.2, tip:"sadder — darker, lower, slower"},
-  slack:  {ic:"≈",nm:"SLACK",  t:-.10,d:-.14,sw:.14,drum:"half",am:1.15, tip:"procrastinating — lazy half-time drift"},
-};
-const MODES={
-  none:    {ic:"—", nm:"OFF"},
-  angry:   {ic:"😠",nm:"ANGRY",   t:.08,d:.16,br:-1,p:.12,drum:"double"},
-  jubilant:{ic:"🥳",nm:"JUBILANT",t:.06,d:.12,br:2,r:12},
-  giddy:   {ic:"🤪",nm:"GIDDY",   t:.10,d:.18,br:1,sw:.10},
-  serious: {ic:"🧐",nm:"SERIOUS", t:-.02,d:-.06,br:-1,p:-.04},
-  dead:    {ic:"💀",nm:"DEAD",    t:-.15,d:-.25,br:-2,r:-12,drum:"half",am:1.3},
-  focused: {ic:"🎯",nm:"FOCUSED", d:-.08,p:-.03,am:1.15,drum:"steady"},
-  cozy:    {ic:"☕",nm:"COZY",    t:-.05,d:-.06,br:1,sw:.08,am:1.2},
-  heroic:  {ic:"⚔", nm:"HEROIC",  t:.04,d:.10,br:1,r:12,p:.06},
-};
-/* per-station sensitivity: how strongly this family lets mood bend tempo/density/register */
-const SENS={ pixel:{t:1,d:1,r:1}, cyber:{t:.8,d:1,r:.5}, rain:{t:.5,d:.6,r:.5}, vapor:{t:.6,d:.7,r:1},
-  gameboy:{t:1,d:1,r:0}, matrix:{t:.9,d:1,r:1}, lofi:{t:.6,d:.7,r:.5}, forest:{t:.7,d:.8,r:1},
-  space:{t:.3,d:.5,r:.5}, dungeon:{t:.8,d:.9,r:.5} };
-const MOTIV_K=[.55,.8,1,1.3], MOTIV_NM=["LO","MID","HI","MAX"];
-let moodState={mood:"neutral",motiv:2,mode:"none"};
-/* scale brightness chain, darkest → brightest; mood bright shifts along it (same tonic) */
-const BRIGHT_CHAIN=["phryg","minor","harm","dorian","pentaMin","blues","mixo","major","pentaMaj","lydian"];
-function brightScale(sc,shift){ if(!shift) return sc; const i=BRIGHT_CHAIN.indexOf(sc); if(i<0) return sc;
-  return BRIGHT_CHAIN[clamp(i+Math.round(shift),0,BRIGHT_CHAIN.length-1)]; }
-let EFF=null, SVIEW=null;
-function gEff(){ const g=gram(), sens=SENS[sectionKey]||{t:1,d:1,r:1};
-  const mv=MOODS[moodState.mood]||{}, md=MODES[moodState.mode]||{}, k=MOTIV_K[moodState.motiv];
-  let bright=((mv.br||0)+(md.br||0))*k;
-  if(sectionKey==="vapor") bright=Math.max(bright,0);            // never darken vaporwave (style bible)
-  if(g.dark) bright=Math.min(bright,1);                          // dark stations stay dark
-  const mvp=g.move? g.move[Math.floor(loopN/2)%g.move.length] : {d:1,dr:1,l:1,b:1};
-  return {
-    bpm: clamp(Math.round(station.bpm*(1+((mv.t||0)+(md.t||0))*k*sens.t)),46,172),
-    density: clamp(station.density+(((mv.d||0)+(md.d||0))*k*sens.d)+(mvp.d-1)*.5,.12,.95),
-    scale: brightScale(station.scale,bright),
-    reg: Math.round((((mv.r||0)+(md.r||0))*k*sens.r)/12)*12,
-    drum: md.drum||mv.drum||"full",
-    pump: clamp(station.pump+((mv.p||0)+(md.p||0))*k,.02,.6),
-    swing: clamp((g.swing||0)+((mv.sw||0)+(md.sw||0))*k,0,.36),
-    ambMul: (mv.am||1)*(md.am||1),
-    mv: mvp, kit: g.kit||"chip",
-  };
-}
-function moodSeed(){ return nameHash(moodState.mood+moodState.mode+moodState.motiv); }
 
 const SECTIONS={
   pixel:[
@@ -819,71 +702,21 @@ let STATIONS=SECTIONS[sectionKey];
 function scaleNotes(s){ const sc=SCALES[s.scale],out=[]; for(let m=s.key-4;m<=s.key+18;m++){ const pc=((m-s.key)%12+12)%12; if(sc.includes(pc)) out.push(m);} return out; }
 function nearestIdx(arr,m){ let bi=0,bd=1e9; for(let i=0;i<arr.length;i++){const d=Math.abs(arr[i]-m);if(d<bd){bd=d;bi=i;}} return bi; }
 function chordTones(s,bar){ const sc=SCALES[s.scale],deg=s.prog[bar%s.prog.length],out=[];
-  const ks=(GRAMMAR[sectionKey]&&GRAMMAR[sectionKey].seventh)?[0,2,4,6]:[0,2,4];   // jazzy families voice 7th chords
-  for(const k of ks){ const si=deg+k,oct=Math.floor(si/sc.length),pc=sc[((si%sc.length)+sc.length)%sc.length]; out.push(s.key+oct*12+pc);} return out; }
-/* melody contours — each grammar composes with a genuinely different note-choice system */
-function genMelody(s,rng,contour){
-  const notes=scaleNotes(s), N=16*BARS, idx=new Array(N).fill(null);
-  const ctIdx=b=>chordTones(s,b).map(m=>nearestIdx(notes,m+12<=notes[notes.length-1]?m+12:m));
-  const put=(p,i)=>{ idx[p]=clamp(i,0,notes.length-1); };
-  let cur=clamp(nearestIdx(notes,s.key)+(Math.floor(rng()*9)-4),0,notes.length-1);
-  const rest=gram().rest||0;
-  if(contour==="riff"){                       /* tight repeated riff, transposed by the harmony, mutated late */
-    const riff=new Array(16).fill(null); const base=cur;
-    for(let p=0;p<16;p++){ const strong=p%4===0; if(rng()<(strong?.9:s.density*.62)-rest){
-      riff[p]= strong? ctIdx(0)[(rng()*3)|0] : clamp(base+(Math.floor(rng()*7)-3),0,notes.length-1); } }
-    for(let b=0;b<4;b++){ const d=s.prog[b%s.prog.length]-s.prog[0];
-      for(let p=0;p<16;p++){ let v=riff[p]; if(v==null)continue;
-        if(b===2&&rng()<.3) v+=rng()<.5?1:-1;                       // late-bar mutation
-        put(b*16+p, v+d); } }
-  } else if(contour==="drift"){               /* sparse, long, stepwise — calm stations */
-    let p=0; while(p<N){ const b=Math.floor(p/16);
-      if(rng()<.72-rest){ const ct=ctIdx(b); cur= rng()<.45? ct[(rng()*ct.length)|0] : clamp(cur+(rng()<.5?1:-1),0,notes.length-1);
-        put(p,cur); p+=2+((rng()*3)|0); } else p+=2; }
-  } else if(contour==="jazz"){                /* swung 8ths, chord targets with chromatic-feel approach tones */
-    for(let b=0;b<4;b++){ const ct=ctIdx(b);
-      for(let p=0;p<16;p+=2){ if(rng()<.32+rest)continue;
-        if(p%4===0){ cur=ct[(rng()*ct.length)|0]; put(b*16+p,cur); }
-        else { const tgt=ct[(rng()*ct.length)|0]; put(b*16+p, rng()<.5? tgt+(rng()<.5?1:-1) : clamp(cur+(rng()<.5?1:-1),0,notes.length-1)); cur=idx[b*16+p]??cur; } } }
-  } else if(contour==="lounge"){              /* dreamy descending 7th-chord arpeggios */
-    for(let b=0;b<4;b++){ const ct=ctIdx(b); let k=ct.length-1;
-      for(let p=0;p<16;p+=2){ if(rng()<.3)continue; put(b*16+p, ct[k]+((p<4&&rng()<.4)?7:0)); k=(k-1+ct.length)%ct.length; } }
-  } else if(contour==="glitch"){              /* hacker stutter: base line + repeats and octave displacement */
-    for(let b=0;b<4;b++){ const ct=ctIdx(b);
-      for(let p=0;p<16;p++){ const strong=p%4===0; if(rng()<(strong?.9:s.density*.6)){
-        cur= strong? ct[(rng()*ct.length)|0] : clamp(cur+(Math.floor(rng()*5)-2),0,notes.length-1); put(b*16+p,cur); } } }
-    for(let k=0;k<5;k++){ const p=(rng()*(N-3))|0; if(idx[p]!=null){ idx[p+1]=idx[p]; if(rng()<.5)idx[p+2]=idx[p]; } }   // stutters
-    for(let p=0;p<N;p++) if(idx[p]!=null&&rng()<.14) idx[p]=clamp(idx[p]+(rng()<.5?7:-7),0,notes.length-1);              // displaced octave-ish jumps
-  } else if(contour==="airy"){                /* rising leaps that fall back stepwise — nature stations */
-    for(let b=0;b<4;b++){ const ct=ctIdx(b);
-      for(let p=0;p<16;p++){ if(rng()>=(p%4===0?.8:s.density*.5)-rest)continue;
-        if(p%8===0){ cur=ct[(rng()*ct.length)|0]; } else if(rng()<.3){ cur=clamp(cur+3+((rng()*2)|0),0,notes.length-1); } else { cur=clamp(cur-1,0,notes.length-1); }
-        put(b*16+p,cur); } }
-  } else if(contour==="drone"){               /* long high tones, rare movement — space */
-    for(let b=0;b<4;b++){ const ct=ctIdx(b); const top=clamp(ct[(rng()*ct.length)|0]+7,0,notes.length-1);
-      put(b*16, top); if(rng()<.5) put(b*16+8, clamp(top+(rng()<.5?2:-2),0,notes.length-1)); }
-  } else if(contour==="omen"){                /* low, narrow, half-step neighbours, beat-3 stabs — dungeon */
-    cur=clamp(nearestIdx(notes,s.key)-2,0,notes.length-1);
-    for(let b=0;b<4;b++){ const ct=ctIdx(b);
-      for(let p=0;p<16;p++){ if(rng()>= (p%4===0?.85:s.density*.5))continue;
-        if(p===8&&rng()<.5){ cur=clamp(ct[0]+4,0,notes.length-1); }                        // stab
-        else if(rng()<.4){ /* brood on the same note */ }
-        else cur=clamp(cur+(rng()<.5?1:-1),0,notes.length-1);
-        put(b*16+p,cur); } }
-  } else {                                     /* explore — the original wandering overworld line */
-    const bar=b=>{ const ct=ctIdx(b);
-      for(let p=0;p<16;p++){ const strong=(p%4===0),med=(p%2===0); const pr=strong?.96:med?(.3+s.density*.55):(s.density*.5);
-        if(rng()<pr){ if(strong){ let best=ct[0],bd=1e9; for(const i of ct){const d=Math.abs(i-cur);if(d<bd){bd=d;best=i;}} if(rng()<.3)best=ct[(rng()*ct.length)|0]; cur=best; }
-          else{ const r=rng(); if(r<.62)cur+=rng()<.5?1:-1; else if(r<.82)cur+=rng()<.5?2:-2; else cur=ct[(rng()*ct.length)|0]; }
-          cur=clamp(cur,0,notes.length-1); idx[p+b*16]=cur; } } };
-    bar(0); bar(1); const d2=s.prog[2%s.prog.length]-s.prog[0], d3=s.prog[3%s.prog.length]-s.prog[1%s.prog.length];
-    for(let p=0;p<16;p++) idx[32+p]= idx[p]==null?null:clamp(idx[p]+d2,0,notes.length-1);
-    for(let p=0;p<16;p++){ const base=idx[16+p]==null?null:idx[16+p]+d3; idx[48+p]= base==null?null:clamp(base,0,notes.length-1); }
-  }
+  for(const k of [0,2,4]){ const si=deg+k,oct=Math.floor(si/sc.length),pc=sc[((si%sc.length)+sc.length)%sc.length]; out.push(s.key+oct*12+pc);} return out; }
+function genMelody(s,rng){
+  const notes=scaleNotes(s), idx=new Array(16*BARS).fill(null); let cur=clamp(nearestIdx(notes,s.key)+(Math.floor(rng()*9)-4),0,notes.length-1); // varied opening note, not always the tonic
+  function bar(b){ const ct=chordTones(s,b).map(m=>nearestIdx(notes,m+12<=notes[notes.length-1]?m+12:m));
+    for(let p=0;p<16;p++){ const strong=(p%4===0),med=(p%2===0); const pr=strong?.96:med?(.3+s.density*.55):(s.density*.5);
+      if(rng()<pr){ if(strong){ let best=ct[0],bd=1e9; for(const i of ct){const d=Math.abs(i-cur);if(d<bd){bd=d;best=i;}} if(rng()<.3)best=ct[(rng()*ct.length)|0]; cur=best; }
+        else{ const r=rng(); if(r<.62)cur+=rng()<.5?1:-1; else if(r<.82)cur+=rng()<.5?2:-2; else cur=ct[(rng()*ct.length)|0]; }
+        cur=clamp(cur,0,notes.length-1); idx[b*16+p]=cur; } } }
+  bar(0); bar(1); const d2=s.prog[2]-s.prog[0], d3=s.prog[3]-s.prog[1];
+  for(let p=0;p<16;p++) idx[32+p]= idx[p]==null?null:clamp(idx[p]+d2,0,notes.length-1);
+  for(let p=0;p<16;p++){ const base=idx[16+p]==null?null:idx[16+p]+d3; idx[48+p]= base==null?null:clamp(base,0,notes.length-1); }
   idx[60]=null; idx[61]=null; idx[62]=null;
-  idx[63]= fx().noResolve ? nearestIdx(notes,s.key+10) : nearestIdx(notes,s.key);  // washed sections hang on the ~7th instead of resolving
-  const out=new Array(N).fill(null);
-  for(let p=0;p<N;p++){ if(idx[p]==null)continue; let len=1; while(len<4 && idx[(p+len)%N]==null && (p+len)<N) len++; out[p]={m:notes[idx[p]],len}; }
+  idx[63]= fx().noResolve ? nearestIdx(notes,s.key+10) : nearestIdx(notes,s.key);  // washed sections hang on the ~7th instead of resolving to the tonic
+  const out=new Array(64).fill(null);
+  for(let p=0;p<64;p++){ if(idx[p]==null)continue; let len=1; while(len<4 && idx[(p+len)%64]==null && (p+len)<64) len++; out[p]={m:notes[idx[p]],len}; }
   return out;
 }
 const DRUMS={
@@ -920,7 +753,7 @@ function ensureAudio(){ if(ctx)return;
   master.connect(comp); comp.connect(analyser); analyser.connect(ctx.destination); }
 function buildBus(){
   const b=ctx.createGain(); b.gain.value=1; const pump=ctx.createGain(); pump.gain.value=1;
-  const d=ctx.createDelay(1.0); d.delayTime.value=(60/((EFF&&EFF.bpm)||station.bpm))/2;   // echo follows the mood-effective tempo
+  const d=ctx.createDelay(1.0); d.delayTime.value=(60/station.bpm)/2;
   const f=ctx.createGain(); f.gain.value= fx().longpad?.42:.32; const w=ctx.createGain(); w.gain.value= fx().longpad?.34:.26;
   d.connect(f); f.connect(d); d.connect(w); w.connect(b);
   if(fx().grit){ const sh=ctx.createWaveShaper(); sh.curve=distCurve(fx().grit); sh.oversample="2x";
@@ -971,46 +804,15 @@ function noiseSrc(dur){ const b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*dur
   for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; const s=ctx.createBufferSource(); s.buffer=b; return s; }
 /* drum voices are kit-aware: chip (original), machine (darksynth punch/clap), soft (brushed),
    dusty (lo-fi thump + vinyl tick), noise (8-bit hardware), toms (cavern booms), heart (space thumps) */
-function kick(t){ const kit=EFF?EFF.kit:"chip"; const o=ctx.createOscillator(),g=ctx.createGain(); o.type="sine";
-  let f0=150,f1=46,dec=.18,vol=.9,dst=master;
-  if(kit==="machine"){ f0=170;f1=38;dec=.26;vol=1.0; const c=ctx.createOscillator(),cg=ctx.createGain(); c.type="square"; c.frequency.value=1200;
-    cg.gain.setValueAtTime(.12,t); cg.gain.exponentialRampToValueAtTime(.0001,t+.02); c.connect(cg).connect(master); c.start(t); c.stop(t+.03); }
-  else if(kit==="soft"){ f0=120;f1=50;dec=.16;vol=.55; }
-  else if(kit==="dusty"){ f0=110;f1=48;dec=.2;vol=.7; const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2200; o.connect(lp); lp.connect(g); g.connect(dst);
-    o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+.12); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dec); o.start(t);o.stop(t+dec+.02); return; }
-  else if(kit==="noise"){ o.type="square"; f0=220;f1=55;dec=.09;vol=.5; }
-  else if(kit==="toms"){ f0=96;f1=36;dec=.3;vol=.85; }
-  else if(kit==="heart"){ f0=72;f1=44;dec=.22;vol=.4; }
-  o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+Math.min(dec*.72,.13));
-  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dec); o.connect(g).connect(dst); o.start(t);o.stop(t+dec+.02); }
-function snare(t){ const kit=EFF?EFF.kit:"chip"; if(kit==="heart")return;
-  let hp=1500,dur=.2,vol=.5,tone=true;
-  if(kit==="machine"){ // clap: two bandpassed bursts
-    [0,.014].forEach(dt=>{ const s=noiseSrc(.14),f=ctx.createBiquadFilter(),g=ctx.createGain(); f.type="bandpass"; f.frequency.value=1800; f.Q.value=1.1;
-      g.gain.setValueAtTime(.42,t+dt); g.gain.exponentialRampToValueAtTime(.0001,t+dt+.12); s.connect(f).connect(g).connect(bus.b); s.start(t+dt); s.stop(t+dt+.15); }); return; }
-  if(kit==="soft"){ hp=900;dur=.14;vol=.22;tone=false; const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
-    const s=noiseSrc(dur),f=ctx.createBiquadFilter(),g=ctx.createGain(); f.type="highpass"; f.frequency.value=hp;
-    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(f).connect(lp).connect(g).connect(bus.b); s.start(t);s.stop(t+dur+.02); return; }
-  if(kit==="dusty"){ hp=1100;dur=.15;vol=.3; }
-  if(kit==="noise"){ hp=3000;dur=.08;vol=.4;tone=false; }
-  if(kit==="toms"){ // low knock instead of a crack
-    const o=ctx.createOscillator(),og=ctx.createGain(); o.type="triangle"; o.frequency.setValueAtTime(190,t); o.frequency.exponentialRampToValueAtTime(90,t+.12);
-    og.gain.setValueAtTime(.5,t); og.gain.exponentialRampToValueAtTime(.0001,t+.16); o.connect(og).connect(bus.b); o.start(t);o.stop(t+.18);
-    const s=noiseSrc(.06),f=ctx.createBiquadFilter(),g=ctx.createGain(); f.type="bandpass"; f.frequency.value=900; g.gain.setValueAtTime(.14,t); g.gain.exponentialRampToValueAtTime(.0001,t+.06);
-    s.connect(f).connect(g).connect(bus.b); s.start(t);s.stop(t+.08); return; }
-  const s=noiseSrc(dur),f=ctx.createBiquadFilter(),g=ctx.createGain(); f.type="highpass"; f.frequency.value=hp;
-  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur*.8); s.connect(f).connect(g).connect(bus.b); s.start(t);s.stop(t+dur);
-  if(tone){ const o=ctx.createOscillator(),og=ctx.createGain(); o.type="triangle"; o.frequency.setValueAtTime(330,t); o.frequency.exponentialRampToValueAtTime(180,t+.1);
-    og.gain.setValueAtTime(kit==="dusty"?.16:.28,t); og.gain.exponentialRampToValueAtTime(.0001,t+.12); o.connect(og).connect(bus.b); o.start(t);o.stop(t+.13); } }
-function hat(t,open){ const kit=EFF?EFF.kit:"chip"; if(kit==="heart")return;
-  let hp=7200,vol=open?.22:.16,dur=open?.12:.05;
-  if(kit==="machine"){ hp=9000;vol=open?.18:.13;dur=open?.09:.03; }
-  else if(kit==="soft"){ hp=8000;vol=open?.1:.07; }
-  else if(kit==="dusty"){ hp=6000;vol=open?.12:.09; }
-  else if(kit==="noise"){ hp=6000;vol=open?.16:.12;dur=open?.06:.03; }
-  else if(kit==="toms"){ if(!open&&Math.random()<.5)return; hp=8800;vol=.08;dur=.04; }
-  const s=noiseSrc(dur+.02),f=ctx.createBiquadFilter(),g=ctx.createGain(); f.type="highpass"; f.frequency.value=hp;
-  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(f).connect(g).connect(bus.b); s.start(t);s.stop(t+dur+.03); }
+function kick(t){ const o=ctx.createOscillator(),g=ctx.createGain(); o.type="sine";
+  o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(46,t+.13);
+  g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.0001,t+.18); o.connect(g).connect(master); o.start(t);o.stop(t+.2); }
+function snare(t){ const s=noiseSrc(.2),f=ctx.createBiquadFilter(),g=ctx.createGain(); f.type="highpass"; f.frequency.value=1500;
+  g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.0001,t+.16); s.connect(f).connect(g).connect(bus.b); s.start(t);s.stop(t+.2);
+  const o=ctx.createOscillator(),og=ctx.createGain(); o.type="triangle"; o.frequency.setValueAtTime(330,t); o.frequency.exponentialRampToValueAtTime(180,t+.1);
+  og.gain.setValueAtTime(.28,t); og.gain.exponentialRampToValueAtTime(.0001,t+.12); o.connect(og).connect(bus.b); o.start(t);o.stop(t+.13); }
+function hat(t,open){ const s=noiseSrc(open?.12:.05),f=ctx.createBiquadFilter(),g=ctx.createGain(); f.type="highpass"; f.frequency.value=7200;
+  g.gain.setValueAtTime(open?.22:.16,t); g.gain.exponentialRampToValueAtTime(.0001,t+(open?.12:.05)); s.connect(f).connect(g).connect(bus.b); s.start(t);s.stop(t+.14); }
 
 /* ---- ambiences (per section): rain bed, vinyl crackle, cosmic drone, droplets/thunder/birds ---- */
 let amb=null;
@@ -1031,7 +833,7 @@ function ambRain(){ const rt=rainTypeOf();
   for(let i=0;i<len;i++)d[i]=Math.random()*2-1; src.buffer=buf; src.loop=true;
   const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value= rt==="shower"?550: rt==="window"?1500: 900;
   const bp=ctx.createBiquadFilter(); bp.type= rt==="window"?"lowpass":"bandpass"; bp.frequency.value= rt==="window"?1700: rt==="puddle"?2200: rt==="shower"?3000: 2600; bp.Q.value= rt==="shower"?.4:.6;
-  const lvl=Math.max(.0005, station.rainLvl*((EFF&&EFF.ambMul)||1)*(rt==="shower"?1.6: rt==="soft"?.8: rt==="window"?.85:1));
+  const lvl=Math.max(.0005, station.rainLvl*(rt==="shower"?1.6: rt==="soft"?.8: rt==="window"?.85:1));
   const g=ctx.createGain(); g.gain.setValueAtTime(.0001,ctx.currentTime); g.gain.exponentialRampToValueAtTime(lvl,ctx.currentTime+1.4);
   const lfo=ctx.createOscillator(); lfo.frequency.value=.16; const lg=ctx.createGain(); lg.gain.value=.012; lfo.connect(lg).connect(g.gain);
   src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(master); src.start(); lfo.start();
@@ -1050,7 +852,7 @@ function ambDrone(){ const g=ctx.createGain(); g.gain.setValueAtTime(.0001,ctx.c
   const f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=520; const root=mtof(station.key-24); const ns=[];
   [0,7,12].forEach((iv,i)=>{ const o=ctx.createOscillator(); o.type=i===1?"sine":"triangle"; o.frequency.value=root*Math.pow(2,iv/12); o.detune.value=(i-1)*7; o.connect(f); o.start(); ns.push(o); });
   f.connect(g); g.connect(master); return {g,nodes:ns}; }
-function setRainLevel(){ if(amb&&fx().amb==="rain"){ try{ amb.g.gain.cancelScheduledValues(ctx.currentTime); amb.g.gain.setValueAtTime(Math.max(.0001,amb.g.gain.value),ctx.currentTime); amb.g.gain.exponentialRampToValueAtTime(Math.max(.0005,station.rainLvl*((EFF&&EFF.ambMul)||1)),ctx.currentTime+1.0);}catch(e){} } }
+function setRainLevel(){ if(amb&&fx().amb==="rain"){ try{ amb.g.gain.cancelScheduledValues(ctx.currentTime); amb.g.gain.setValueAtTime(Math.max(.0001,amb.g.gain.value),ctx.currentTime); amb.g.gain.exponentialRampToValueAtTime(Math.max(.0005,station.rainLvl),ctx.currentTime+1.0);}catch(e){} } }
 function droplet(t,type){ const o=ctx.createOscillator(); o.type="sine"; let f,vol,dur;
   if(type==="window"){ f=2400+Math.random()*1600; vol=.028; dur=.06; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*.85,t+.04); }       // ticking on glass
   else if(type==="puddle"){ f=380+Math.random()*460; vol=.04; dur=.16; o.frequency.setValueAtTime(f*1.7,t); o.frequency.exponentialRampToValueAtTime(f*.7,t+.1);     // plop into a puddle
@@ -1094,56 +896,31 @@ function sfx(kind,mul){ try{ ensureSfx(); }catch(e){ return; }
     case "zap":     osc("square",2000,200,.1,.04); break;
   } }
 
-let walkCur=null;   // walking-bass memory (lofi)
-function bassFor(s,step,bar){ const ct=chordTones(s,bar), root=ct[0]-24, fifth=root+7, q=step%16, bm=gram().bassMode;
-  if(bm==="walk"){ if(q%4!==0) return null;                        // jazz quarters walking through chord tones
-    const targets=[root,root+3,root+4,fifth,root+9,root+12].filter(x=>x>root-6);
-    if(walkCur==null||q===0) walkCur=root; else { let best=targets[0],bd=1e9;
-      for(const c of targets){ const d=Math.abs(c-walkCur); if(d>0&&d<bd&&Math.random()<.8){bd=d;best=c;} } walkCur= Math.random()<.25? walkCur+(Math.random()<.5?1:-1) : best; }
-    return walkCur; }
-  if(bm==="off16") return (q%2===1)? root : (q===0?root:null);     // driving off-beat 8ths (darksynth)
-  if(bm==="arpB")  return (q%2===0)? (q%4===2? root+12 : root) : null;  // octave-bounce hacker bass
-  if(bm==="drone") return q===0? root : null;                      // one long tone per bar (space) — dur handled at call
+function bassFor(s,step,bar){ const root=chordTones(s,bar)[0]-24, fifth=root+7, q=step%16;
   switch(s.bass){ case "roots":return q===0?root:q===8?fifth:null; case "pad":return q===0?root:null;
     case "bounce":return (q%2===0)?(q===8?fifth:root):null; case "drive":return (q%4===0)?(q===12?fifth:root):(q===14?root:null); default:return q===0?root:null; } }
-function regen(){ EFF=gEff(); const g=gram(), ns=nameHash(station.name);
-  const prog=(station.prog && station.prog!==PA)? station.prog : (g.progPool? g.progPool[ns%g.progPool.length] : station.prog);
-  SVIEW=Object.assign({},station,{scale:EFF.scale,density:EFF.density,prog});
-  const v=station.vary?loopN:(loopN%station.loops);
-  const rng=mulberry32((station.key*131+station.bpm*17+v*2654435761+salt+ns*97+moodSeed())>>>0);
-  const contour=g.contours? g.contours[(ns>>>3)%g.contours.length] : "explore";
-  mel=genMelody(SVIEW,rng,contour);
-  try{ if(playing&&ctx) setRainLevel(); }catch(e){}   /* ambience bed eases toward the mood-effective level at each phrase */ }
+function regen(){ const v=station.vary?loopN:(loopN%station.loops); const rng=mulberry32((station.key*131+station.bpm*17+v*2654435761+salt)>>>0); mel=genMelody(station,rng); }
 function playStep(step,t){
   const bar=Math.floor(step/16)%BARS, s=step%16;
-  if(step%(16*BARS)===0){ regen(); loopN++; }   // phrase boundary: mood/mode/movement changes land here
-  const E=EFF||gEff(), S=SVIEW||station, mv=E.mv;
-  if(s%4===0 && bus){ const g=bus.pump.gain, beat=60/E.bpm;
-    g.cancelScheduledValues(t); g.setValueAtTime(Math.max(.0001,1-E.pump),t); g.linearRampToValueAtTime(1,t+beat*.92);
+  if(step%(16*BARS)===0){ regen(); loopN++; }
+  if(s%4===0 && bus){ const g=bus.pump.gain, beat=60/station.bpm;
+    g.cancelScheduledValues(t); g.setValueAtTime(Math.max(.0001,1-station.pump),t); g.linearRampToValueAtTime(1,t+beat*.92);
     beatTimes.push(t); if(beatTimes.length>40)beatTimes.shift(); }
   const F=fx();
-  if(s===0) pad(chordTones(S,bar),t,(60/E.bpm)/4*15.5, (F.longpad?.08:(F.synthy?.075:.05))*(mv.l??1));
-  const e=mel[step]; if(e&&(mv.l??1)>0) lead(clamp(e.m+E.reg,30,102),t,(60/E.bpm)/4*(F.synthy?1.7:0.92), (station.lead==="saw"?.13:(F.synthy?.135:.16))*(mv.l??1));
-  if(station.arp&&(mv.l??1)>.6){ const ct=chordTones(S,bar); const an=ct[s%ct.length]+12+(s>=8?12:0); pluck(an,t,.045); }
-  if((mv.b??1)>0){ const bm=bassFor(S,step,bar);
-    if(bm!=null) bass(bm,t,(60/E.bpm)/4*(gram().bassMode==="drone"?15.4:gram().bassMode==="off16"?0.9:1.7),.15); }
-  /* drums: movement gate (dr) thins hits; mood drum modes reshape the pattern */
-  const dm=E.drum, dr=(mv.dr??1)*(dm==="none"?0:1);
-  if(dr>0 && E.kit==="heart"){ if(s===0||s===3) kick(t); }         // space heartbeat pairs
-  else if(dr>0){
-    const D= dm==="half"? DRUMS.halftime : (DRUMS[dm==="steady"? station.drums : activeDrums()]||DRUMS.chill);
-    const gate=x=> x && (dr>=1 || Math.random()<dr);
-    if(gate(D.k[s])) kick(t); if(gate(D.s[s])) snare(t);
-    if(dm==="double"? (dr>=1||Math.random()<dr) : gate(D.h[s])) hat(t, s%8===6);
-  }
-  if(sectionKey==="rain"){ const rt=rainTypeOf(); const dp=( rt==="shower"?.17: rt==="window"?.13: rt==="puddle"?.07: .05)*E.ambMul;
-    if(Math.random()<dp) droplet(t+Math.random()*(60/E.bpm)/4, rt);
-    if(rt==="storm" && s===0 && Math.random()<.22*E.ambMul) thunder(t,.05*E.ambMul); }
-  if(sectionKey==="forest" && s===0 && Math.random()<.5*E.ambMul) bird(t+Math.random()*(60/E.bpm));
+  if(s===0) pad(chordTones(station,bar),t,(60/station.bpm)/4*15.5, F.longpad?.08:(F.synthy?.075:.05));
+  const e=mel[step]; if(e) lead(e.m,t,(60/station.bpm)/4*(F.synthy?1.7:0.92), station.lead==="saw"?.13:(F.synthy?.135:.16));
+  if(station.arp){ const ct=chordTones(station,bar); const an=ct[s%ct.length]+12+(s>=8?12:0); pluck(an,t,.045); }
+  const bm=bassFor(station,step,bar); if(bm!=null) bass(bm,t,(60/station.bpm)/4*1.7,.15);
+  const D=DRUMS[activeDrums()]||DRUMS.chill;
+  if(D.k[s]) kick(t); if(D.s[s]) snare(t); if(D.h[s]) hat(t, s%8===6);
+  if(sectionKey==="rain"){ const rt=rainTypeOf(); const dp= rt==="shower"?.17: rt==="window"?.13: rt==="puddle"?.07: .05;
+    if(Math.random()<dp) droplet(t+Math.random()*(60/station.bpm)/4, rt);
+    if(rt==="storm" && s===0 && Math.random()<.22) thunder(t,.05); }
+  if(sectionKey==="forest" && s===0 && Math.random()<.5) bird(t+Math.random()*(60/station.bpm));
 }
 function scheduler(){ if(nextTime < ctx.currentTime-0.25) nextTime=ctx.currentTime+0.05;
-  const E=EFF||gEff(); const sixteenth=(60/E.bpm)/4, sw=Math.max(E.swing, station.drums==="swing"?.32:0);
-  while(nextTime < ctx.currentTime+AHEAD){ let t=nextTime; if(curStep%2===1 && sw>0) t+=sixteenth*sw;
+  const sixteenth=(60/station.bpm)/4;
+  while(nextTime < ctx.currentTime+AHEAD){ let t=nextTime; if(curStep%2===1 && station.drums==="swing") t+=sixteenth*0.32;
     playStep(curStep,t); nextTime+=sixteenth; curStep=(curStep+1)%(16*BARS); } }
 function start(){ ensureAudio(); if(ctx.state==="suspended")ctx.resume(); if(playing)return;
   playing=true; curStep=0; loopN=0; beatTimes=[]; swapBus(); nextTime=ctx.currentTime+0.08; regen();
@@ -1199,43 +976,11 @@ function setUI(){ $("npTitle").textContent=station.name; $("npMood").textContent
 function noteName(m){ const N=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]; return N[((m%12)+12)%12]+(Math.floor(m/12)-1); }
 function flash(){ document.documentElement.style.setProperty('--glow','60px'); setTimeout(()=>document.documentElement.style.setProperty('--glow','0px'),170); }
 
-/* ============================================================ MOOD / MOTIVATION / MODES UI
-   Selections persist across sessions, apply at the next clean phrase boundary while playing,
-   and Reshuffle composes new material WITHIN the current mood instead of resetting it. */
-function savePrefs(){ try{ localStorage.setItem("gw_prefs",JSON.stringify({m:moodState.mood,v:moodState.motiv,o:moodState.mode,vol:Math.round(volume*100),sec:sectionKey})); }catch(e){} }
+/* ============================================================ PREFS (volume + station family persist) */
+function savePrefs(){ try{ localStorage.setItem("gw_prefs",JSON.stringify({vol:Math.round(volume*100),sec:sectionKey})); }catch(e){} }
 function loadPrefs(){ try{ const p=JSON.parse(localStorage.getItem("gw_prefs")||"{}");
-  if(p.m&&MOODS[p.m]) moodState.mood=p.m; if(p.o&&MODES[p.o]) moodState.mode=p.o;
-  if(Number.isInteger(p.v)&&p.v>=0&&p.v<4) moodState.motiv=p.v;
   if(Number.isInteger(p.vol)){ volume=clamp(p.vol,0,100)/100; $("vol").value=clamp(p.vol,0,100); }
   return p.sec&&SECTIONS[p.sec]? p.sec : null; }catch(e){ return null; } }
-function moodChanged(){ savePrefs(); renderMoodUI(); flash();
-  if(!playing){ EFF=null; SVIEW=null; }            // will be computed on start; while playing regen() picks it up at the loop wrap
-  $("npMood").textContent= playing? "recomposing at the next phrase…" : station.mood; if(playing) setTimeout(setUI,2600); }
-function renderMoodUI(){
-  const ms=$("moodSeg"); ms.innerHTML="";
-  Object.keys(MOODS).forEach(k=>{ const M=MOODS[k],b=document.createElement("button");
-    b.textContent=M.nm; b.setAttribute("aria-pressed",String(moodState.mood===k));
-    if(M.tip)b.setAttribute("data-tip",M.tip);
-    b.onclick=()=>{ moodState.mood=k; sfx("click"); moodChanged(); }; ms.appendChild(b); });
-  const vs=$("motivSeg"); vs.innerHTML="";
-  MOTIV_NM.forEach((nm,i)=>{ const b=document.createElement("button"); b.textContent=nm;
-    b.setAttribute("aria-pressed",String(moodState.motiv===i)); b.setAttribute("data-tip","drive: how far the mood bends this station");
-    b.onclick=()=>{ moodState.motiv=i; sfx("click"); moodChanged(); }; vs.appendChild(b); });
-  const mb=$("modesBtn"); const cur=MODES[moodState.mode];
-  mb.classList.toggle("on",moodState.mode!=="none");
-  mb.innerHTML= moodState.mode==="none"? "✦ MODES" : `<span style="font-variant-emoji:text">${cur.ic}</span> ${cur.nm}`; }
-function renderModeMenu(){ const M=$("modemenu"); M.innerHTML="";
-  Object.keys(MODES).forEach(k=>{ const d=MODES[k],b=document.createElement("button"); b.setAttribute("role","menuitem");
-    b.innerHTML=`<span class="ic">${d.ic}</span>${d.nm}`; b.setAttribute("aria-pressed",String(moodState.mode===k));
-    b.onclick=()=>{ moodState.mode=k; sfx("click"); closeModeMenu(); moodChanged(); }; M.appendChild(b); }); }
-function openModeMenu(){ const M=$("modemenu"),B=$("modesBtn"); renderModeMenu(); M.classList.add("open"); B.setAttribute("aria-expanded","true");
-  const r=B.getBoundingClientRect(); M.style.left=Math.max(8,Math.min(r.left, innerWidth-M.offsetWidth-8))+"px";
-  M.style.top=Math.max(8,r.top-M.offsetHeight-8)+"px"; M.querySelector("button").focus(); }
-function closeModeMenu(){ $("modemenu").classList.remove("open"); $("modesBtn").setAttribute("aria-expanded","false"); }
-$("modesBtn").onclick=e=>{ e.stopPropagation(); sfx("click"); $("modemenu").classList.contains("open")? closeModeMenu(): openModeMenu(); };
-$("moodReset").onclick=()=>{ moodState={mood:"neutral",motiv:2,mode:"none"}; sfx("click"); moodChanged(); };
-document.addEventListener("pointerdown",e=>{ const M=$("modemenu"); if(M&&M.classList.contains("open")&&e.target instanceof Node&&!M.contains(e.target)&&e.target!==$("modesBtn")) closeModeMenu(); });
-window.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModeMenu(); });
 
 /* vignette — subtle always; bigger when the window/tab is NOT selected; music keeps playing */
 const vig=$("vig");
@@ -1521,7 +1266,7 @@ function coderPoke(){ const t=performance.now(); coder.cool=t+3000;             
     case "vapor":  set("shade",2400); sfx("success",.5); break;
     default:       set("lvl",1400); sfx("success",.7); }
 }
-document.addEventListener("pointerdown",e=>{ if(!e.target||!e.target.closest||e.target.closest(".wrap,#cmenu,#modemenu,#tip"))return;
+document.addEventListener("pointerdown",e=>{ if(!e.target||!e.target.closest||e.target.closest(".wrap,#cmenu,#tip"))return;
   const t=performance.now(), p=coderXY(), w=17*p.s, hh=16*p.s, x0=p.flip? p.x-w : p.x;
   if(e.clientX>=x0-8&&e.clientX<=x0+w+8&&e.clientY>=p.y-4*p.s-10&&e.clientY<=p.y+13*p.s+10){ if(t>coder.cool) coderPoke(); return; }
   if(sectionKey==="dungeon"){ for(const tr of bgTorch){ if(Math.hypot(e.clientX-tr.x,e.clientY-(tr.y+4))<32){
@@ -1628,7 +1373,7 @@ function initGbControls(){ const gb=$("gbframe"); if(!gb) return; const led=$("l
     mk("left:0;top:30%;width:40%;height:40%", ()=>gbStation(-1));
     mk("right:0;top:30%;width:40%;height:40%", ()=>gbStation(1)); } }
 const savedSec=loadPrefs();                                   // restore mood/drive/mode/volume/station-family
-setupMedia(); renderTabs(); applyTheme(); setBarColor(sectionKey); renderList(); setUI(); renderMoodUI(); marquee(); initCursor(); initGbControls(); sizeBg(); draw();
+setupMedia(); renderTabs(); applyTheme(); setBarColor(sectionKey); renderList(); setUI(); marquee(); initCursor(); initGbControls(); sizeBg(); draw();
 if(savedSec && savedSec!=="pixel") setSection(savedSec); else setBgImage(sectionKey);   // fresh sessions load the pixel raster art too (was never initialized)
 </script>
 <script>
