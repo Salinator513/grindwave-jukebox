@@ -1,4 +1,4 @@
-const CACHE_NAME = "grindwave-offline-v3";
+const CACHE_NAME = "grindwave-offline-v4";
 const OFFLINE_FILES = [
   "./",
   "./index.html",
@@ -23,7 +23,45 @@ const OFFLINE_FILES = [
   "./bg/lofi.webp",
   "./bg/forest.webp",
   "./bg/space.webp",
-  "./bg/dungeon.webp"
+  "./bg/dungeon.webp",
+  "./bg/scene/pixel-sky.webp",
+  "./bg/scene/pixel-mid.webp",
+  "./bg/scene/pixel-near.webp",
+  "./bg/scene/cyber-sky.webp",
+  "./bg/scene/cyber-mid.webp",
+  "./bg/scene/cyber-near.webp",
+  "./bg/scene/rain-sky.webp",
+  "./bg/scene/rain-mid.webp",
+  "./bg/scene/rain-near.webp",
+  "./bg/scene/vapor-sky.webp",
+  "./bg/scene/vapor-mid.webp",
+  "./bg/scene/vapor-near.webp",
+  "./bg/scene/gameboy-sky.webp",
+  "./bg/scene/gameboy-mid.webp",
+  "./bg/scene/gameboy-near.webp",
+  "./bg/scene/matrix-sky.webp",
+  "./bg/scene/matrix-mid.webp",
+  "./bg/scene/matrix-near.webp",
+  "./bg/scene/lofi-sky.webp",
+  "./bg/scene/lofi-mid.webp",
+  "./bg/scene/lofi-near.webp",
+  "./bg/scene/forest-sky.webp",
+  "./bg/scene/forest-mid.webp",
+  "./bg/scene/forest-near.webp",
+  "./bg/scene/space-sky.webp",
+  "./bg/scene/space-mid.webp",
+  "./bg/scene/space-near.webp",
+  "./bg/scene/dungeon-sky.webp",
+  "./bg/scene/dungeon-mid.webp",
+  "./bg/scene/dungeon-near.webp",
+  "./bg/sprite/coder-0.webp",
+  "./bg/sprite/coder-1.webp",
+  "./bg/sprite/coder-2.webp",
+  "./bg/sprite/coder-3.webp",
+  "./bg/sprite/coder-4.webp",
+  "./bg/sprite/coder-5.webp",
+  "./bg/sprite/coder-6.webp",
+  "./bg/sprite/coder-7.webp"
 ];
 
 self.addEventListener("install", (event) => {
