@@ -38,11 +38,10 @@ body::after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:0;o
   background-size:34px 34px; animation:drift 24s linear infinite}
 @keyframes drift{to{transform:translate(34px,34px)}}
 
-/* focus vignette — subtle always, grows when the window/tab isn't selected */
-#vig{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.16;transition:opacity 1.9s ease, box-shadow .5s ease;
-  box-shadow:inset 0 0 185px 95px rgba(0,0,0,.93), inset 0 0 75px 24px rgba(0,0,0,.78);
-  background:radial-gradient(135% 135% at 50% 50%, transparent 42%, rgba(0,0,0,.62) 100%);}
-#vig.big{box-shadow:inset 0 0 340px 210px rgba(0,0,0,.98), inset 0 0 160px 80px rgba(0,0,0,.92);}
+/* soft diffused border in the station's color (vignette removed per user) */
+#vig{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.55;transition:opacity 1.9s ease, box-shadow .6s ease;
+  box-shadow:inset 0 0 110px 8px color-mix(in srgb,var(--accent) 40%,transparent), inset 0 0 26px color-mix(in srgb,var(--accent) 26%,transparent);}
+#vig.big{box-shadow:inset 0 0 200px 46px color-mix(in srgb,var(--accent) 52%,transparent), inset 0 0 60px color-mix(in srgb,var(--accent) 34%,transparent);}
 
 /* page rain overlay (rain skin) */
 #rain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .8s;
@@ -62,8 +61,8 @@ body:not(.mobile), body:not(.mobile) *{cursor:none !important}
 
 .wrap{display:flex;flex-direction:column;align-items:stretch;width:min(880px,94vw)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;padding-left:6px;max-width:100%;position:relative;z-index:3}  /* above the fixed art/canvas layers — station tabs were painted under them */
-.tab{font-family:'Press Start 2P',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;color:var(--dim);
-  background:#0a1228;border:2px solid var(--line);border-bottom:none;border-radius:9px 9px 0 0;padding:8px 11px 11px;
+.tab{font-family:'Press Start 2P',monospace;font-size:14px;letter-spacing:1px;cursor:pointer;color:var(--dim);
+  background:#0a1228;border:2px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;padding:11px 14px 14px;
   transition:color .12s,background .12s,box-shadow .12s;white-space:nowrap}
 .tab:hover{color:var(--ink)}
 .tab.active{color:#fff;border-color:var(--accent);box-shadow:0 -2px 16px color-mix(in srgb,var(--accent) 40%,transparent)}
@@ -77,42 +76,42 @@ body:not(.mobile), body:not(.mobile) *{cursor:none !important}
 .topbar{display:flex;align-items:center;gap:12px;margin-bottom:12px;position:relative}
 .emblem{display:none;align-items:center}
 .emblem svg{width:26px;height:26px;filter:drop-shadow(0 0 7px #ffe60a)}
-.logo{font-family:'Press Start 2P',monospace;font-size:18px;letter-spacing:1px;color:#fff;text-shadow:0 0 8px var(--accent), 2px 2px 0 rgba(0,0,0,.5);}
+.logo{font-family:'Press Start 2P',monospace;font-size:24px;letter-spacing:1px;color:#fff;text-shadow:0 0 8px var(--accent), 2px 2px 0 rgba(0,0,0,.5);}
 .logo b{color:var(--accent)}
-.tag{font-size:20px;color:var(--dim);margin-left:2px}
+.tag{font-size:26px;color:var(--dim);margin-left:2px}
 .tag .blink{animation:blink 1s steps(1) infinite;color:var(--accent)}
 @keyframes blink{50%{opacity:0}}
-.power{margin-left:auto;font-size:18px;color:var(--dim);display:flex;gap:8px;align-items:center}
-.led{width:10px;height:10px;border-radius:2px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.power{margin-left:auto;font-size:22px;color:var(--dim);display:flex;gap:8px;align-items:center}
+.led{width:12px;height:12px;border-radius:2px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
 
 .main{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}
 .screen{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,var(--sbg1),var(--sbg2));
-  border:2px solid var(--line);box-shadow:inset 0 0 26px #000a, inset 0 0 0 1px #ffffff08}
+  border:1px solid color-mix(in srgb,var(--line) 75%,transparent);box-shadow:inset 0 0 26px #000a, inset 0 0 0 1px #ffffff08}
 #viz{display:block;width:100%;height:212px;image-rendering:pixelated}
 .nowrap{position:absolute;left:12px;right:12px;bottom:10px;display:flex;flex-direction:column;gap:2px;text-shadow:0 0 6px #000, 0 1px 0 #000}
-.np-label{font-size:16px;color:var(--accent);letter-spacing:2px}
-.np-title{font-family:'Press Start 2P',monospace;font-size:15px;color:#fff;text-shadow:0 0 10px var(--accent)}
-.np-mood{font-size:18px;color:var(--dim)}
+.np-label{font-size:20px;color:var(--accent);letter-spacing:3px}
+.np-title{font-family:'Press Start 2P',monospace;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 0 10px var(--accent)}
+.np-mood{font-size:24px;color:var(--dim)}
 .chips{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
-.chip{font-size:15px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;color:var(--dim);background:#0a1330}
+.chip{font-size:18px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;color:var(--dim);background:#0a1330}
 .chip b{color:var(--accent)}
 /* KEY/SCALE/TEMPO/LEN are detail metadata — desktop reveals them only on screen hover; mobile drops them entirely (see mobile block) */
 body:not(.mobile) .nowrap .chips{opacity:0;transform:translateY(4px);transition:opacity .22s ease,transform .22s ease;pointer-events:none}
 body:not(.mobile) .screen:hover .chips{opacity:1;transform:none}
 
 .side{display:flex;flex-direction:column;gap:10px;min-width:0}
-.list{background:var(--pbg);border:2px solid var(--line);border-radius:12px;padding:6px;overflow-y:auto;max-height:250px;
+.list{background:var(--pbg);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:12px;padding:6px;overflow-y:auto;max-height:clamp(150px, calc(100vh - 500px), 300px);
   cursor:grab;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);
   mask-image:linear-gradient(180deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
 .list::-webkit-scrollbar{display:none}
 .list.grabbing{cursor:grabbing}
-.row{position:relative;display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:19px;color:var(--ink);transition:background .12s, transform .12s}
+.row{position:relative;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:28px;color:var(--ink);transition:background .12s, transform .12s}
 .row:hover{background:#0e1838;transform:translateX(2px)}
 .row.active{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 30%,transparent),transparent);box-shadow:inset 0 0 0 1px var(--accent)}
-.dot{width:11px;height:11px;border-radius:3px;flex:none;box-shadow:0 0 8px currentColor}
+.dot{width:15px;height:15px;border-radius:4px;flex:none;box-shadow:0 0 8px currentColor}
 .row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .meta{font-size:14px;color:var(--dim)}
+.row .meta{font-size:18px;color:var(--dim)}
 .row .dur{display:none}  /* per-row duration removed — redundant with the NOW PLAYING LEN chip + row tooltip; frees width so names don't truncate */
 .row.active .eq{display:flex}
 .eq{display:none;gap:2px;align-items:flex-end;height:14px}
@@ -120,20 +119,26 @@ body:not(.mobile) .screen:hover .chips{opacity:1;transform:none}
 .eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}
 @keyframes eq{0%,100%{height:4px}50%{height:14px}}
 
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--pbg);border:2px solid var(--line);border-radius:12px;padding:10px}
-button.btn{font-family:'VT323',monospace;font-size:20px;color:#02060f;cursor:pointer;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 32%,#ffffff),var(--accent));border:none;border-radius:9px;padding:6px 11px;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 40%,#000), 0 0 14px color-mix(in srgb,var(--accent) 60%,transparent);text-shadow:0 1px 0 #fff8;transition:transform .06s, box-shadow .12s}
-button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0a3a52}
-button.btn.ghost{background:#0e1838;color:var(--ink);box-shadow:0 3px 0 #060c1e;border:1px solid var(--line)}
-.play{font-size:22px;padding:6px 15px}
-.vol{display:flex;align-items:center;gap:7px;margin-left:auto;min-width:0;font-size:17px;color:var(--dim)}
-input[type=range]{-webkit-appearance:none;appearance:none;width:92px;height:8px;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:18px;border-radius:3px;background:#fff;box-shadow:0 0 8px var(--accent);cursor:pointer}
-.hint{margin-top:9px;font-size:16px;color:var(--dim);text-align:center;letter-spacing:1px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--pbg);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:12px;padding:12px}
+button.btn{flex:1 1 0;min-width:0;min-height:58px;color:#06121f;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 30%,#ffffff),var(--accent));border:none;border-radius:12px;padding:10px 0;
+  box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 40%,transparent);transition:transform .06s, box-shadow .12s, filter .12s}
+button.btn svg{width:30px;height:30px;display:block}
+button.btn:hover{filter:brightness(1.08)}
+button.btn:active{transform:translateY(2px);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 35%,transparent)}
+button.btn.ghost{background:color-mix(in srgb,var(--pbg) 60%,#0e1838);color:var(--ink);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:none}
+button.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.play{flex:1.35 1 0}
+.play svg{width:34px;height:34px}
+.vol{display:flex;align-items:center;gap:10px;margin-left:0;flex:1 1 100%;justify-content:center;min-width:0;font-size:22px;color:var(--dim)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:min(240px,68%);height:10px;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:24px;border-radius:3px;background:#fff;box-shadow:0 0 8px var(--accent);cursor:pointer}
+.hint{margin-top:9px;font-size:20px;color:var(--dim);text-align:center;letter-spacing:1px}
 .hint b{color:var(--accent)}
 .marquee{overflow:hidden;white-space:nowrap;margin-top:2px;width:100%;max-width:100%;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 90%,transparent);
   mask-image:linear-gradient(90deg,transparent,#000 7%,#000 90%,transparent)}
-.marquee span{display:inline-block;padding-left:100%;animation:mq 20s linear infinite;color:var(--dim);font-size:16px}
+.marquee span{display:inline-block;padding-left:100%;animation:mq 20s linear infinite;color:var(--dim);font-size:20px}
 @keyframes mq{to{transform:translateX(-100%)}}
 
 /* ============ SKINS ============ */
@@ -163,7 +168,8 @@ body[data-skin="gameboy"] .logo{color:#2c3a1a;text-shadow:none;image-rendering:p
 body[data-skin="gameboy"] .logo b{color:#1a2a0a}
 body[data-skin="gameboy"] .tag,body[data-skin="gameboy"] .power{color:#46502c}
 body[data-skin="gameboy"] .screen,body[data-skin="gameboy"] .list,body[data-skin="gameboy"] .controls{border-radius:2px;border-color:#306230}
-body[data-skin="gameboy"] button.btn{background:linear-gradient(180deg,#9bbc0f,#6a8f1a);color:#0f380f;border-radius:2px;box-shadow:0 3px 0 #143a14}
+body[data-skin="gameboy"] button.btn{background:linear-gradient(180deg,#9bbc0f,#6a8f1a);color:#0f380f;border-radius:4px;box-shadow:0 4px 14px #143a1480}
+body[data-skin="gameboy"]:not(.mobile) .list{max-height:clamp(120px, calc(100vh - 540px), 270px)}  /* GB chassis is taller — keep the whole deck in view */
 /* matrix */
 body[data-skin="matrix"]{background:#000;--ink:#00ff66;--dim:#0a8f44;--panel:#021a0c;--panel2:#010a06;--line:#0a5a2a}
 body[data-skin="matrix"] .shell{border-radius:2px;border-color:#00ff66;background:#010a06;box-shadow:0 0 22px #00ff6655,inset 0 0 0 1px #00ff6622}
@@ -240,6 +246,32 @@ body[data-skin="dungeon"] .shell::before,body[data-skin="dungeon"] .shell::after
   filter:blur(.4px)}
 body[data-skin="dungeon"] .shell::before{left:-20px}
 body[data-skin="dungeon"] .shell::after{right:-20px}
+
+/* ===== MOOD / DRIVE / MODES — right-side panel, Claude-style (click the edge handle) ===== */
+#mhandle{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:70;cursor:pointer;
+  font-family:'Press Start 2P',monospace;font-size:11px;color:#04070f;background:var(--accent);
+  padding:16px 9px;border-radius:12px 0 0 12px;writing-mode:vertical-rl;letter-spacing:2px;
+  box-shadow:0 0 18px color-mix(in srgb,var(--accent) 55%,transparent);user-select:none;-webkit-user-select:none}
+#mhandle:hover{filter:brightness(1.15)}
+#mpanel{position:fixed;right:0;top:0;bottom:0;z-index:71;width:min(340px,92vw);display:flex;flex-direction:column;gap:12px;
+  background:linear-gradient(180deg,var(--panel),var(--panel2));border-left:2px solid var(--accent);
+  box-shadow:-14px 0 44px #000b;padding:18px 16px;transform:translateX(105%);transition:transform .28s ease;overflow-y:auto}
+#mpanel.open{transform:none}
+#mpanel h3{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--accent);margin:6px 0 2px;letter-spacing:1px}
+#mpanel .mrowbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:'VT323',monospace;font-size:23px;
+  color:var(--ink);background:#0000;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;transition:all .12s}
+#mpanel .mrowbtn small{display:block;font-size:16px;color:var(--dim);line-height:1.1}
+#mpanel .mrowbtn .mic{font-size:22px;font-variant-emoji:text;flex:none}
+#mpanel button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+#mpanel .seg2{display:flex;gap:7px}
+#mpanel .seg2 button{flex:1;font-family:'VT323',monospace;font-size:21px;color:var(--ink);background:#0000;border:1px solid var(--line);border-radius:9px;padding:7px 0;cursor:pointer}
+#mpanel .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#mpanel .mgrid button{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:'VT323',monospace;font-size:17px;
+  color:var(--ink);background:#0000;border:1px solid var(--line);border-radius:9px;padding:8px 2px 6px;cursor:pointer}
+#mpanel .mgrid .mic{font-size:22px;line-height:1;font-variant-emoji:text}
+#mpanel .mreset{font-family:'VT323',monospace;font-size:19px;color:var(--dim);background:#0000;border:1px dashed var(--line);border-radius:9px;padding:7px;cursor:pointer}
+#mpanel .mreset:hover{color:var(--ink);border-color:var(--accent)}
+#mpanel .note{font-size:17px;color:var(--dim);line-height:1.3;margin:2px 0 0}
 
 /* tempo/detail metadata lives off the main box — desktop shows a row's BPM only on that row's hover */
 .row .meta{opacity:0;transition:opacity .15s}
@@ -319,6 +351,7 @@ body[data-skin="gameboy"] .screen{border-color:#3a3e2c;border-width:3px;box-shad
 body[data-skin="gameboy"] .screen::before{content:"";position:absolute;left:9px;top:9px;width:7px;height:7px;border-radius:50%;background:#e23b3b;box-shadow:0 0 6px #e23b3b;z-index:4}
 /* Game Boy on mobile: vertical-handheld layout — full-width screen/list, controls in a bottom deck */
 body.mobile[data-skin="gameboy"] .shell{padding:14px 16px 186px 16px}
+body.mobile[data-skin="gameboy"] .list{max-height:clamp(100px, calc(100dvh - 700px), 32vh)}
 body.mobile[data-skin="gameboy"] #gbframe .dpad{left:34px;top:auto;bottom:60px;transform:none;width:60px;height:60px;background:radial-gradient(circle,#3a3a42 0 8px,transparent 9px)}
 body.mobile[data-skin="gameboy"] #gbframe .dpad::before{left:21px;top:0;width:18px;height:60px}
 body.mobile[data-skin="gameboy"] #gbframe .dpad::after{left:0;top:21px;width:60px;height:18px}
@@ -355,11 +388,11 @@ body.mobile .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent);
   mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 body.mobile .tabs::-webkit-scrollbar{display:none}
-body.mobile .tab{font-size:10px;letter-spacing:.4px;padding:5px 8px 6px;border-width:1px;border-radius:7px 7px 0 0}
+body.mobile .tab{font-size:11px;letter-spacing:.4px;padding:6px 9px 7px;border-width:1px;border-radius:7px 7px 0 0}
 /* topbar / titles — way smaller */
 body.mobile .topbar{gap:6px;margin-bottom:5px}
-body.mobile .logo{font-size:14px;text-shadow:0 0 7px var(--accent)}  /* single soft glow — the desktop hard-offset shadow ghosts at this size */
-body.mobile .tag{font-size:14px}
+body.mobile .logo{font-size:16px;text-shadow:0 0 7px var(--accent)}  /* single soft glow — the desktop hard-offset shadow ghosts at this size */
+body.mobile .tag{font-size:16px}
 body.mobile .power{font-size:12px;gap:4px}
 body.mobile .led{width:7px;height:7px}
 /* layout */
@@ -369,29 +402,35 @@ body.mobile .side{gap:6px}
 body.mobile #viz{height:112px}
 body.mobile .nowrap{left:7px;right:7px;bottom:7px;gap:0;background:rgba(5,8,15,.6);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);padding:5px 9px;border-radius:9px;box-shadow:0 2px 12px rgba(0,0,0,.45)}  /* frosted card so the NOW PLAYING text never collides with the EQ bars behind it */
 body.mobile .np-label{font-size:11px;letter-spacing:1.5px}
-body.mobile .np-title{font-size:14px;word-break:break-word}
-body.mobile .np-mood{font-size:13px}
+body.mobile .np-title{font-size:16px;white-space:normal;word-break:break-word}
+body.mobile .np-mood{font-size:15px}
 body.mobile .nowrap .chips{display:none}
 /* station list — short enough that controls stay on-screen; smaller rows, fully tappable */
-body.mobile .list{max-height:44vh;
+body.mobile .list{max-height:clamp(120px, calc(100dvh - 520px), 42vh);
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 8px),transparent 100%);
   mask-image:linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 8px),transparent 100%)}
-body.mobile .row{padding:2px 8px;font-size:17px;gap:9px;border-radius:6px;min-height:0}
-body.mobile .row .nm{font-size:17px}
+body.mobile .row{padding:6px 10px;font-size:21px;gap:10px;border-radius:8px;min-height:0}
+body.mobile .row .nm{font-size:21px}
 body.mobile .row .meta{display:none}
 body.mobile .row .dur{display:none}
 body.mobile .dot{width:10px;height:10px}
 /* controls — compact; each button fills its slot so the whole bordered area is tappable; vol on its own row */
 body.mobile .controls{flex-wrap:wrap;justify-content:center;gap:5px;padding:5px}
-body.mobile button.btn{flex:1 1 0;min-width:0;padding:3px 0;font-size:35px;line-height:1;border-radius:8px;min-height:40px;font-variant-emoji:text}  /* shrunk to offset the .86 box scale → transport buttons stay the same rendered size while everything else grows */
-body.mobile .play{flex:1.3 1 0;font-size:38px}
-body.mobile .vol{margin-left:0;flex:1 1 100%;width:100%;justify-content:center;margin-top:3px;font-size:13px}
+body.mobile button.btn{flex:1 1 0;min-width:0;padding:6px 0;border-radius:10px;min-height:52px}
+body.mobile button.btn svg{width:26px;height:26px}
+body.mobile .play svg{width:30px;height:30px}
+body.mobile .play{flex:1.3 1 0}
+body.mobile .vol{margin-left:0;flex:1 1 100%;width:100%;justify-content:center;margin-top:3px;font-size:16px}
 body.mobile input[type=range]{width:68%;height:9px}
 /* drop desktop-only chrome that overflowed awkwardly on phones */
 body.mobile .marquee{display:none}
 body.mobile .hint{display:none}
 /* no vignette on mobile (per GRINDWAVE_GOALS: "Remove the mobile vignette") */
 body.mobile #vig{display:none}
+body.mobile #mhandle{writing-mode:initial;top:auto;bottom:14px;right:12px;transform:none;border-radius:12px;padding:10px 12px;font-size:9px}
+body.mobile #mpanel{top:auto;left:0;right:0;bottom:0;width:100%;max-height:74dvh;border-left:none;border-top:2px solid var(--accent);
+  border-radius:18px 18px 0 0;transform:translateY(105%)}
+body.mobile #mpanel.open{transform:none}
 body.mobile #bgcanvas{opacity:.9}
 body.mobile #bg::before,body.mobile #bg::after{opacity:.30;filter:blur(58px)}
 /* Game Boy keeps its function labels off the cramped mobile deck */
@@ -424,6 +463,8 @@ body.mobile .list{max-height:34vh}
 <div id="vig"></div>
 <div id="rain"></div>
 <div id="cur"></div>
+<div id="mhandle" role="button" tabindex="0" aria-expanded="false" aria-controls="mpanel">MOOD</div>
+<aside id="mpanel" aria-label="Mood, drive and modes"></aside>
 <audio id="silent" loop playsinline></audio>
 <div class="wrap">
 <div class="tabs" id="tabs"></div>
@@ -449,11 +490,11 @@ body.mobile .list{max-height:34vh}
     <div class="side">
       <div class="list" id="list"></div>
       <div class="controls">
-        <button class="btn ghost" id="prev" data-tip="Previous station (←)">⏮&#xFE0E;</button>
-        <button class="btn play" id="play" data-tip="Play / pause (Space)">▶&#xFE0E;</button>
-        <button class="btn ghost" id="next" data-tip="Next station (→)">⏭&#xFE0E;</button>
-        <button class="btn ghost" id="shuffle" data-tip="Reshuffle this tune (R)">⟳&#xFE0E;</button>
-        <button class="btn ghost" id="pip" data-tip="Pop out a mini player that floats over other windows">⧉&#xFE0E;</button>
+        <button class="btn ghost" id="prev" aria-label="Previous station" data-tip="Previous station (←)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h3v14H6zM20 5v14L9.5 12z"/></svg></button>
+        <button class="btn play" id="play" aria-label="Play or pause" data-tip="Play / pause (Space)"><svg id="playIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg></button>
+        <button class="btn ghost" id="next" aria-label="Next station" data-tip="Next station (→)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 5h3v14h-3zM4 5v14L14.5 12z"/></svg></button>
+        <button class="btn ghost" id="shuffle" aria-label="Reshuffle" data-tip="Reshuffle this tune (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.6v5h-5"/></svg></button>
+        <button class="btn ghost" id="pip" aria-label="Picture in picture" data-tip="Pop out a mini player that floats over other windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor" stroke="none"/></svg></button>
         <div class="vol">VOL<input id="vol" type="range" min="0" max="100" value="62"></div>
       </div>
       <div class="marquee"><span id="mqText">Every loop is freshly composed. Yes, even the questionable ones.</span></div>
@@ -971,21 +1012,70 @@ function renderList(){ const L=$("list"); L.innerHTML="";
     r.onclick=()=>{ sfx("click"); setStation(i); if(!playing)start(); }; L.appendChild(r); }); }
 function setUI(){ $("npTitle").textContent=station.name; $("npMood").textContent=station.mood;
   $("chips").innerHTML=`<span class="chip">KEY <b>${noteName(station.key)}</b></span><span class="chip">SCALE <b>${station.scale}</b></span><span class="chip">TEMPO <b>${station.bpm}</b></span><span class="chip">LEN <b>${fmtTime(songLen(station))}</b></span>`;
-  $("play").textContent=playing?"⏸︎":"▶︎"; $("pstat").textContent=playing?"ON AIR":"STANDBY"; updateMini();
+  $("playIco").innerHTML= playing? '<path d="M6 4.5h4.4v15H6zM13.6 4.5H18v15h-4.4z"/>' : '<path d="M7 4.5v15L20 12z"/>'; $("pstat").textContent=playing?"ON AIR":"STANDBY"; updateMini();
   document.querySelectorAll(".row").forEach((r,i)=>r.classList.toggle("active",STATIONS[i]===station)); }
 function noteName(m){ const N=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]; return N[((m%12)+12)%12]+(Math.floor(m/12)-1); }
 function flash(){ document.documentElement.style.setProperty('--glow','60px'); setTimeout(()=>document.documentElement.style.setProperty('--glow','0px'),170); }
 
 /* ============================================================ PREFS (volume + station family persist) */
-function savePrefs(){ try{ localStorage.setItem("gw_prefs",JSON.stringify({vol:Math.round(volume*100),sec:sectionKey})); }catch(e){} }
+function savePrefs(){ try{ localStorage.setItem("gw_prefs",JSON.stringify({vol:Math.round(volume*100),sec:sectionKey,m:moodSel.m,v:moodSel.v,o:moodSel.o})); }catch(e){} }
 function loadPrefs(){ try{ const p=JSON.parse(localStorage.getItem("gw_prefs")||"{}");
   if(Number.isInteger(p.vol)){ volume=clamp(p.vol,0,100)/100; $("vol").value=clamp(p.vol,0,100); }
+  if(p.m&&MOODP[p.m]) moodSel.m=p.m; if(p.o&&MODEP[p.o]) moodSel.o=p.o;
+  if(Number.isInteger(p.v)&&p.v>=0&&p.v<4) moodSel.v=p.v;
   return p.sec&&SECTIONS[p.sec]? p.sec : null; }catch(e){ return null; } }
+
+/* ============================================================ MOOD PANEL — right-side, Claude-style.
+   UI + persistence now; the audible hook-up ships with the authored-song engine (GRINDWAVE_REWORK_PLAN §2). */
+const MOODP={ neutral:{ic:"●",nm:"NEUTRAL",d:"the station as written"},
+  driven:{ic:"▲",nm:"DRIVEN",d:"harder, denser, pushing"},
+  happy:{ic:"☀",nm:"HAPPY",d:"brighter, lighter on its feet"},
+  sad:{ic:"☂",nm:"SAD",d:"slower, lower, greyer"},
+  slack:{ic:"≈",nm:"SLACK",d:"lazy, procrastinating drift"} };
+const DRIVEP=["LO","MID","HI","MAX"];
+const MODEP={ none:{ic:"—",nm:"OFF"}, angry:{ic:"😠",nm:"ANGRY"}, jubilant:{ic:"🥳",nm:"JUBILANT"},
+  giddy:{ic:"🤪",nm:"GIDDY"}, serious:{ic:"🧐",nm:"SERIOUS"}, dead:{ic:"💀",nm:"DEAD"},
+  focused:{ic:"🎯",nm:"FOCUSED"}, cozy:{ic:"☕",nm:"COZY"}, heroic:{ic:"⚔",nm:"HEROIC"} };
+let moodSel={m:"neutral",v:2,o:"none"};
+function renderMoodPanel(){ const P=$("mpanel"); P.innerHTML="";
+  const h=t=>{const e=document.createElement("h3"); e.textContent=t; P.appendChild(e);};
+  h("MOOD");
+  Object.keys(MOODP).forEach(k=>{ const M=MOODP[k],b=document.createElement("button"); b.className="mrowbtn";
+    b.innerHTML=`<span class="mic">${M.ic}</span><span>${M.nm}<small>${M.d}</small></span>`;
+    b.setAttribute("aria-pressed",String(moodSel.m===k));
+    b.onclick=()=>{ moodSel.m=k; sfx("click"); moodPick(); }; P.appendChild(b); });
+  h("DRIVE");
+  const sg=document.createElement("div"); sg.className="seg2";
+  DRIVEP.forEach((nm,i)=>{ const b=document.createElement("button"); b.textContent=nm;
+    b.setAttribute("aria-pressed",String(moodSel.v===i));
+    b.onclick=()=>{ moodSel.v=i; sfx("click"); moodPick(); }; sg.appendChild(b); });
+  P.appendChild(sg);
+  h("MODES");
+  const gr=document.createElement("div"); gr.className="mgrid";
+  Object.keys(MODEP).forEach(k=>{ const d=MODEP[k],b=document.createElement("button");
+    b.innerHTML=`<span class="mic">${d.ic}</span>${d.nm}`; b.setAttribute("aria-pressed",String(moodSel.o===k));
+    b.onclick=()=>{ moodSel.o=k; sfx("click"); moodPick(); }; gr.appendChild(b); });
+  P.appendChild(gr);
+  const rst=document.createElement("button"); rst.className="mreset"; rst.textContent="RESET TO NEUTRAL";
+  rst.onclick=()=>{ moodSel={m:"neutral",v:2,o:"none"}; sfx("click"); moodPick(); }; P.appendChild(rst);
+  const note=document.createElement("p"); note.className="note";
+  note.textContent="Saved with your prefs. These picks steer how each station's new songs get arranged — the sound hook-up ships with the music rebuild.";
+  P.appendChild(note);
+  const hd=$("mhandle");
+  hd.textContent= (moodSel.o!=="none")? MODEP[moodSel.o].ic+" "+MODEP[moodSel.o].nm : (moodSel.m!=="neutral")? MOODP[moodSel.m].ic+" "+MOODP[moodSel.m].nm : "MOOD"; }
+function moodPick(){ savePrefs(); renderMoodPanel(); }
+function moodPanelOpen(){ $("mpanel").classList.add("open"); $("mhandle").setAttribute("aria-expanded","true"); }
+function moodPanelClose(){ $("mpanel").classList.remove("open"); $("mhandle").setAttribute("aria-expanded","false"); }
+$("mhandle").onclick=()=>{ sfx("click"); $("mpanel").classList.contains("open")? moodPanelClose(): moodPanelOpen(); };
+$("mhandle").onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("mhandle").onclick(); } };
+window.addEventListener("keydown",e=>{ if(e.key==="Escape") moodPanelClose(); });
+document.addEventListener("pointerdown",e=>{ const P=$("mpanel");
+  if(P.classList.contains("open") && e.target instanceof Node && !P.contains(e.target) && !$("mhandle").contains(e.target)) moodPanelClose(); });
 
 /* vignette — subtle always; bigger when the window/tab is NOT selected; music keeps playing */
 const vig=$("vig");
-function vigAway(){ vig.classList.add('big'); vig.style.opacity='.8'; }
-function vigHome(){ vig.classList.remove('big'); vig.style.opacity='.16'; }
+function vigAway(){ vig.classList.add('big'); vig.style.opacity='.9'; }
+function vigHome(){ vig.classList.remove('big'); vig.style.opacity='.55'; }
 document.addEventListener('visibilitychange',()=>{ document.hidden?vigAway():vigHome(); });
 window.addEventListener('blur', vigAway);
 window.addEventListener('focus', vigHome);
@@ -1266,7 +1356,7 @@ function coderPoke(){ const t=performance.now(); coder.cool=t+3000;             
     case "vapor":  set("shade",2400); sfx("success",.5); break;
     default:       set("lvl",1400); sfx("success",.7); }
 }
-document.addEventListener("pointerdown",e=>{ if(!e.target||!e.target.closest||e.target.closest(".wrap,#cmenu,#tip"))return;
+document.addEventListener("pointerdown",e=>{ if(!e.target||!e.target.closest||e.target.closest(".wrap,#cmenu,#tip,#mpanel,#mhandle"))return;
   const t=performance.now(), p=coderXY(), w=17*p.s, hh=16*p.s, x0=p.flip? p.x-w : p.x;
   if(e.clientX>=x0-8&&e.clientX<=x0+w+8&&e.clientY>=p.y-4*p.s-10&&e.clientY<=p.y+13*p.s+10){ if(t>coder.cool) coderPoke(); return; }
   if(sectionKey==="dungeon"){ for(const tr of bgTorch){ if(Math.hypot(e.clientX-tr.x,e.clientY-(tr.y+4))<32){
@@ -1373,7 +1463,7 @@ function initGbControls(){ const gb=$("gbframe"); if(!gb) return; const led=$("l
     mk("left:0;top:30%;width:40%;height:40%", ()=>gbStation(-1));
     mk("right:0;top:30%;width:40%;height:40%", ()=>gbStation(1)); } }
 const savedSec=loadPrefs();                                   // restore mood/drive/mode/volume/station-family
-setupMedia(); renderTabs(); applyTheme(); setBarColor(sectionKey); renderList(); setUI(); marquee(); initCursor(); initGbControls(); sizeBg(); draw();
+setupMedia(); renderTabs(); applyTheme(); setBarColor(sectionKey); renderList(); setUI(); renderMoodPanel(); marquee(); initCursor(); initGbControls(); sizeBg(); draw();
 if(savedSec && savedSec!=="pixel") setSection(savedSec); else setBgImage(sectionKey);   // fresh sessions load the pixel raster art too (was never initialized)
 </script>
 <script>
