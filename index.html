@@ -382,7 +382,7 @@ body.mobile{ overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:colum
   height:auto;min-height:100dvh;-webkit-overflow-scrolling:touch;cursor:auto !important;font-size:14px;
   padding:calc(env(safe-area-inset-top) + 4px) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 10px) env(safe-area-inset-left); }
 body.mobile #cur{display:none}
-body.mobile .wrap{width:min(420px,96vw);margin:auto;transform:scale(.86);transform-origin:center center}  /* contained centered box — scaled up for bigger readable text (buttons shrunk in CSS to stay put) */
+body.mobile .wrap{width:min(420px,96vw);margin:auto;transform:scale(.86);transform-origin:center center;z-index:3}  /* z-index: the scale() traps the shell's own z inside a new stacking context at level 0 — without this the scene canvas (z1) paints OVER the whole UI */
 /* tabs — tiny, edge-faded horizontal scroll */
 body.mobile .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px;padding-left:3px;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent);
@@ -438,15 +438,15 @@ body.mobile #gbframe .ab span::after{display:none}
 /* ---- glass / blended-border treatment for every skin EXCEPT Game Boy (stays opaque plastic) ---- */
 body.mobile:not([data-skin="gameboy"]) .shell{padding:8px 8px 9px;border-width:1px;border-radius:13px;
   border-color:color-mix(in srgb,var(--accent) 34%,transparent);
-  background:color-mix(in srgb,var(--pbg) 66%,transparent);  /* --pbg is per-skin (warm for dungeon/lofi, cool for rain/space) so the glass matches the scene instead of going navy */
+  background:color-mix(in srgb,var(--pbg) 88%,transparent);  /* mostly opaque — the new layered scenes are bright/busy; glass tint stays per-skin */
   -webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15);
   box-shadow:0 10px 34px rgba(0,0,0,.5),inset 0 0 0 1px #ffffff14}
 body.mobile:not([data-skin="gameboy"]) .screen{border-width:1px;border-radius:10px;
   border-color:color-mix(in srgb,var(--ink) 14%,transparent);
-  background:linear-gradient(180deg,color-mix(in srgb,var(--sbg1) 64%,transparent),color-mix(in srgb,var(--sbg2) 78%,transparent));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--sbg1) 88%,transparent),color-mix(in srgb,var(--sbg2) 94%,transparent));
   -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-body.mobile:not([data-skin="gameboy"]) .list{border:none;border-radius:9px;padding:3px;background:color-mix(in srgb,var(--pbg) 48%,transparent)}
-body.mobile:not([data-skin="gameboy"]) .controls{border:none;border-radius:9px;background:color-mix(in srgb,var(--pbg) 48%,transparent)}
+body.mobile:not([data-skin="gameboy"]) .list{border:none;border-radius:9px;padding:3px;background:color-mix(in srgb,var(--pbg) 74%,transparent)}
+body.mobile:not([data-skin="gameboy"]) .controls{border:none;border-radius:9px;background:color-mix(in srgb,var(--pbg) 74%,transparent)}
 body.mobile:not([data-skin="gameboy"]) .tab{background:color-mix(in srgb,var(--pbg) 56%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 body.mobile .row.active{box-shadow:inset 3px 0 0 var(--accent)}  /* soft left-accent marker instead of the boxy full ring */
 /* mobile keeps each station's chassis silhouette (border-radius etc.) but drops protruding
