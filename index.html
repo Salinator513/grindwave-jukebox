@@ -1316,7 +1316,60 @@ function bgFx(pulse){ const W=bcv.width,H=bcv.height; if(bgSec!==sectionKey||!bg
     const g=bctx.createLinearGradient(c.x,c.y,c.x+70,c.y-30); g.addColorStop(0,"rgba(200,224,255,.8)"); g.addColorStop(1,"rgba(200,224,255,0)"); bctx.strokeStyle=g; bctx.lineWidth=2.4; bctx.beginPath(); bctx.moveTo(c.x,c.y); bctx.lineTo(c.x+70,c.y-30); bctx.stroke(); bctx.fillStyle="#eaf2ff"; bctx.beginPath(); bctx.arc(c.x,c.y,2.6,0,7); bctx.fill();
     const cp=coderXY(); if(coder.st==="type" && Math.hypot(c.x-cp.x,c.y-cp.y)<80){ coder.st="spin"; coder.until=performance.now()+2000; sfx("surprise",.6); } }
   if(k!=="dungeon" && lastShellDim){ $("shell").style.filter=""; lastShellDim=""; }
+  drawActors(W,H);
   drawCoder(pulse);
+}
+/* ===== step-5 scene actors: lofi window raccoon (click the window), gameboy pac chase,
+   dungeon card monster — small procedural 16-bit sprites reacting with the coder ===== */
+const actor={ rac:{on:false,t0:0,next:0},
+              pac:{on:false,t0:0,next:performance.now()+30000+Math.random()*30000},
+              mon:{on:false,t0:0,next:performance.now()+40000+Math.random()*50000} };
+function drawActors(W,H){ if(RMOT.matches) return; const t=performance.now(), c=bctx;
+  if(sectionKey==="lofi"&&actor.rac.on){ const el=(t-actor.rac.t0)/1000;
+    if(el>3.2){ actor.rac.on=false; }
+    else{ const u=Math.max(2.4,Math.min(W,H)/320);
+      const wx= coderXY().x<W/2? W*.9 : W*.1;                                              // window margin opposite the coder
+      const rise= el<.5? (1-el/.5)*22 : 0, dash= el>1.9? (el-1.9)*(W*.28)*(wx<W/2?-1:1) : 0;
+      c.save(); c.translate(wx+dash, H*.4+rise+Math.sin(t/90)*(el>1.9?1.6:.6));
+      if(wx<W/2) c.scale(-1,1);
+      const R2=(dx,dy,w2,h2,col)=>{ c.fillStyle=col; c.fillRect(dx*u,dy*u,w2*u,h2*u); };
+      for(let i2=0;i2<4;i2++) R2(-6-1.8*(i2+1),-3.2,1.8,3.4, i2%2?"#3a3e46":"#8d939c");   // striped tail
+      R2(-6,-4,12,6,"#8d939c"); R2(4,-6,5,4,"#8d939c");                                    // body + head
+      R2(6,-6,3,2,"#22242a"); R2(8,-5.4,.8,.8,"#fff");                                     // mask + eye
+      R2(4.5,-7.4,1.6,1.6,"#6e747c"); R2(7.4,-7.4,1.6,1.6,"#6e747c");                      // ears
+      c.restore();
+      if(el<.12&&coder.st==="type"){ coder.st="sur"; coder.until=t+1800; } } }
+  if(sectionKey==="gameboy"){ const P=actor.pac;
+    if(!P.on&&t>P.next){ P.on=true; P.t0=t; sfx("surprise",.5); }
+    if(P.on){ const el=(t-P.t0)/1000;
+      if(el>6){ P.on=false; P.next=t+45000+Math.random()*45000; }
+      else{ const gy=H*.9, gx=-40+el*(W+80)/6, r=Math.max(10,Math.min(W,H)/55);
+        c.fillStyle="#2c3a12";
+        for(let d=1;d<6;d++){ const dx2=gx+d*r*3.2; if(dx2<W+20) c.fillRect(dx2-2,gy-2,5,5); }  // dot trail he eats
+        const m=Math.abs(Math.sin(t/90))*.9+.12;
+        c.fillStyle="#c8d84a"; c.beginPath(); c.moveTo(gx,gy); c.arc(gx,gy,r,m/2,6.283-m/2); c.closePath(); c.fill();
+        if(Math.abs(gx-coderXY().x)<220&&coder.st==="type"){ coder.st="sur"; coder.until=t+1500; } } } }
+  if(sectionKey==="dungeon"){ const M=actor.mon;
+    if(!M.on&&t>M.next){ M.on=true; M.t0=t; }
+    if(M.on){ const el=(t-M.t0)/1000;
+      if(el>5.4){ M.on=false; M.next=t+60000+Math.random()*60000; }
+      else{ const p2=coderXY(), u=Math.max(2.6,Math.min(W,H)/300);
+        const edgeR=p2.x>W/2, ex= edgeR? W+30 : -30;                                       // enters from the coder's own margin
+        const prog= el<1.2? el/1.2 : el>3.8? 1-(el-3.8)/1.6 : 1;
+        const mx= ex+((p2.x+(edgeR?74:-74))-ex)*Math.max(0,Math.min(1,prog));
+        c.save(); c.translate(mx+((el>1.2&&el<2)?Math.sin(t/30)*2:0), p2.y+9*u);            // feet on the coder's ground line
+        if(edgeR) c.scale(-1,1);                                                            // face the coder
+        const R3=(dx,dy,w3,h3,col)=>{ c.fillStyle=col; c.fillRect(dx*u,dy*u,w3*u,h3*u); };
+        R3(-8,-22,16,22,"#5a1420"); R3(-7,-21,14,20,"#7a2030");                            // living playing-card body
+        R3(-7,-21,14,3,"#c9a441");                                                          // gold band
+        R3(-6,-24,2,3,"#c9a441"); R3(4,-24,2,3,"#c9a441");                                  // horns
+        R3(-4,-16,2.4,2.4,"#ffd24a"); R3(2,-16,2.4,2.4,"#ffd24a");                          // eyes
+        R3(-3,-11,6,(el>1.2&&el<2)?4:1.4,"#1a0508");                                        // roar mouth
+        const armY=(el>2&&el<3.4)? -20+Math.sin(t/80)*1.5 : -14;                            // scratches his head, walks off
+        R3(7,armY,3,1.6,"#7a2030"); R3(-10,-14,3,1.6,"#7a2030");
+        R3(-5,-1,3,2,"#4a0f18"); R3(2,-1,3,2,"#4a0f18");
+        c.restore();
+        if(el>1.2&&el<1.35&&coder.st!=="err"){ coder.st="err"; coder.until=t+2200; sfx("error",.8); } } } }
 }
 
 /* ============================================================ THE VIBE CODER
@@ -1330,16 +1383,44 @@ function coderXY(){ const sp=CODER_SPOT[sectionKey]||CODER_SPOT.pixel;
   if(document.body.classList.contains("mobile"))                      // phones: the box fills the viewport — he works in the strip beneath it
     return {x:clamp(sp.x,.12,.82)*bcv.width, y:bcv.height*.94, s:2, flip:sp.x>.5};
   return {x:sp.x*bcv.width, y:sp.y*bcv.height, s:Math.max(2.2,Math.min(bcv.width,bcv.height)/300), flip:sp.x>.5}; }
+/* 16-bit sprite-sheet coder (locked style #2, cells in bg/sprite/) — the fillRect guy below
+   stays as the fallback until the sheet loads */
+const CODER_CELL={typeA:0,typeB:1,err:2,ok:3,sur:4,sip:5,run:6,idle:7};
+let CODER_IMGS=null;
+(function(){ let loaded=0; const imgs=[];
+  for(let i=0;i<8;i++){ const im=new Image();
+    im.onload=()=>{ if(++loaded===8) CODER_IMGS=imgs; };
+    im.src="bg/sprite/coder-"+i+".webp"; imgs.push(im); } })();
+function coderCell(st,t){
+  if(st==="type") return ((RMOT.matches?0:Math.floor(t/220)%2)? CODER_CELL.typeB : CODER_CELL.typeA);
+  if(st==="err") return CODER_CELL.err;
+  if(st==="ok"||st==="lvl") return CODER_CELL.ok;
+  if(st==="sur"||st==="spin") return CODER_CELL.sur;
+  if(st==="sip"||st==="umb"||st==="shade") return CODER_CELL.sip;
+  if(st==="run") return CODER_CELL.run;
+  return CODER_CELL.idle; }
 function drawCoder(pulse){ const {x,y,s,flip}=coderXY(); const c=bctx, t=performance.now();
   if(coder.until&&t>coder.until){ coder.st="type"; coder.until=0; coder.next=t+6000+Math.random()*9000; }
   if(coder.st==="type"&&t>coder.next&&!RMOT.matches){ const r=Math.random();
     if(r<.22){ coder.st="err"; coder.until=t+2200; sfx("error",.5); }
     else if(r<.4){ coder.st="ok"; coder.until=t+1600; sfx("success",.5); }
+    else if(r<.5){ coder.st="sip"; coder.until=t+2100; }
     else coder.next=t+6000+Math.random()*9000; }
   c.save(); c.translate(x,y);
   if(coder.st==="spin"){ coder.ang+=.25; c.rotate(coder.ang); } else coder.ang=0;
   if(sectionKey==="space"&&!RMOT.matches) c.translate(0,Math.sin(phase*.7)*5);              // weightless bob on the spacewalk
   const R=(dx,dy,w,h,col)=>{ c.fillStyle=col; c.fillRect((flip?-(dx+w):dx)*s, dy*s, w*s, h*s); };
+  if(CODER_IMGS){ const cell=CODER_IMGS[coderCell(coder.st,t)];
+    if(cell&&cell.complete&&cell.width){
+      if(sectionKey==="space"){ c.strokeStyle="rgba(180,160,255,.5)"; c.lineWidth=1.5;      // tether stays in sprite mode
+        c.beginPath(); c.moveTo((flip?6:-6)*s,-2*s); c.quadraticCurveTo((flip?30:-30)*s,10*s,(flip?52:-52)*s,4*s); c.stroke(); }
+      const H2=34*s, W2=H2*cell.width/cell.height;
+      c.save(); if(flip)c.scale(-1,1); bctx.imageSmoothingEnabled=false;
+      c.drawImage(cell,-W2/2,-H2+12.5*s,W2,H2); c.restore();
+      const glyph= coder.st==="err"?"!": coder.st==="ok"?"✓": coder.st==="sur"?"?!": coder.st==="lvl"?"+1":null;
+      if(glyph){ c.font="bold "+(6*s)+"px monospace"; c.fillStyle= coder.st==="err"?"#ff5a5a": coder.st==="ok"?"#6aff8c":"#fff";
+        c.fillText(glyph,(flip?-3:1)*s,(-H2/s+8)*s); }
+      c.restore(); return; } }
   if(sectionKey==="forest"){ c.fillStyle="rgba(20,44,26,.85)";                              // he codes beneath a tree
     c.beginPath(); c.moveTo((flip?8:-8)*s,2*s); c.lineTo((flip?2:-2)*s,-26*s); c.lineTo((flip?-16:16)*s,2*s); c.closePath(); c.fill();
     c.fillStyle="rgba(40,26,14,.9)"; c.fillRect((flip?-2:-4)*s,-6*s,3*s,10*s); }
@@ -1387,6 +1468,8 @@ document.addEventListener("pointerdown",e=>{ if(!e.target||!e.target.closest||e.
   if(e.clientX>=x0-8&&e.clientX<=x0+w+8&&e.clientY>=p.y-4*p.s-10&&e.clientY<=p.y+13*p.s+10){ if(t>coder.cool) coderPoke(); return; }
   if(sectionKey==="dungeon"){ for(const tr of bgTorch){ if(Math.hypot(e.clientX-tr.x,e.clientY-(tr.y+4))<32){
     tr.lit=!tr.lit; if(!tr.lit){ tr.rel=t+12000; sfx("puff"); } else { tr.rel=0; sfx("whoosh"); } return; } } }
+  if(sectionKey==="lofi"&&!actor.rac.on&&e.clientY<innerHeight*.5&&t>actor.rac.next){       // click the window → raccoon
+    actor.rac.on=true; actor.rac.t0=t; actor.rac.next=t+9000; sfx("surprise",.6); }
 });
 function draw(){ requestAnimationFrame(draw); const w=cv.width,h=cv.height; cx.clearRect(0,0,w,h);
   const pulse = playing?beatPulse():0;
