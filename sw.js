@@ -1,4 +1,4 @@
-const CACHE_NAME = "grindwave-offline-v2";
+const CACHE_NAME = "grindwave-offline-v3";
 const OFFLINE_FILES = [
   "./",
   "./index.html",
@@ -13,7 +13,17 @@ const OFFLINE_FILES = [
   "./fonts/press-start-2p-latin.woff2",
   "./fonts/vt323-latin-ext.woff2",
   "./fonts/vt323-latin.woff2",
-  "./fonts/vt323-vietnamese.woff2"
+  "./fonts/vt323-vietnamese.woff2",
+  "./bg/pixel.webp",
+  "./bg/cyber.webp",
+  "./bg/rain.webp",
+  "./bg/vapor.webp",
+  "./bg/gameboy.webp",
+  "./bg/matrix.webp",
+  "./bg/lofi.webp",
+  "./bg/forest.webp",
+  "./bg/space.webp",
+  "./bg/dungeon.webp"
 ];
 
 self.addEventListener("install", (event) => {
