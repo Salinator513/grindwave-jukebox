@@ -942,25 +942,35 @@ function bassFor(s,step,bar){ const root=chordTones(s,bar)[0]-24, fifth=root+7, 
     case "bounce":return (q%2===0)?(q===8?fifth:root):null; case "drive":return (q%4===0)?(q===12?fifth:root):(q===14?root:null); default:return q===0?root:null; } }
 
 /* ============================================================ AUTHORED SONGS (rework step 6)
-   SONG 001 "Late Study" (Lo-fi Cafe) — composed patterns, not dice. Draft 1, user-gated.
+   SONG 001 "Late Study" (Lo-fi Cafe) — composed patterns, not dice. Draft 2: 30-min arc
+   (draft-1 opening kept as the first 4:29, nine buildup arcs, relaxed ending). User-gated.
    Titles with an authored song play it through the same master graph (volume/viz/media keys
    all work); every other title keeps the generative engine. */
 let songPos=0;
 const SONG=(()=>{
   const BPM=82, SW=.62, beat=60/BPM, step8=beat/2;
   const CH={ Dm9:{v:[53,57,60,64],r:38}, G13:{v:[53,59,62,64],r:43}, Cma9:{v:[52,55,59,62],r:48},
-    Am7:{v:[52,57,60,64],r:45}, Fma7:{v:[52,57,60,65],r:41}, Em7:{v:[50,55,59,62],r:40}, G7s:{v:[53,57,60,62],r:43} };
+    Am7:{v:[52,57,60,64],r:45}, Fma7:{v:[52,57,60,65],r:41}, Em7:{v:[50,55,59,62],r:40}, G7s:{v:[53,57,60,62],r:43},
+    Bb69:{v:[53,58,60,62],r:46}, Dsus:{v:[50,55,57,62],r:38} };
   const PROG={ A:["Dm9","G13","Cma9","Am7","Dm9","G13","Cma9","Am7"],
-    B:["Fma7","Em7","Dm9","G13","Fma7","Em7","Am7","G7s"], I:["Cma9","G7s"], K:["Dm9","G7s"], O:["Am7","G7s"] };
+    B:["Fma7","Em7","Dm9","G13","Fma7","Em7","Am7","G7s"], I:["Cma9","G7s"], K:["Dm9","G7s"], O:["Am7","G7s"],
+    W:["Fma7","Fma7","Cma9","Cma9","Bb69","Bb69","Cma9","Cma9"],
+    T:["Dsus","Dsus","Dm9","Dm9","Dsus","Dsus","Fma7","Fma7"],
+    Y:["Am7","Am7","Bb69","Bb69","Fma7","Fma7","Cma9","Cma9"] };
   const HOOK=[[0,0,76,2,.9],[0,3,74,1,.7],[0,4,72,2,.8],[1,0,69,3,.85],[1,4,67,1,.6],[1,5,69,4,.75]];
   const TAIL=[[1,4,64,1,.6],[1,5,67,1,.6],[1,6,72,3,.7]];
   const COUNTER=[[0,6,79,1,.4],[1,2,81,2,.45],[2,6,76,1,.4],[3,2,74,2,.45],[5,2,79,3,.4],[7,2,72,4,.45]];
+  const PLAYS={ /* drift noodles — alone at 3am, time stopped, everything's okay */
+    p1:[[0,0,81,3,.5],[0,5,84,2,.45],[1,2,79,4,.5],[2,0,76,2,.45],[2,4,81,3,.5],[3,1,83,4,.45]],
+    p2:[[0,2,88,2,.4],[0,6,86,1,.35],[1,0,84,3,.45],[2,2,81,2,.4],[2,6,79,1,.35],[3,0,77,4,.45]],
+    p3:[[0,0,72,1,.45],[0,3,79,2,.5],[1,1,77,1,.4],[1,4,84,3,.5],[2,0,74,1,.45],[2,3,81,2,.5],[3,1,79,1,.4],[3,4,76,3,.5]] };
   const BLINE=[[0,0,72,3,.8],[0,4,74,2,.7],[1,0,76,4,.85],[2,0,74,3,.8],[2,4,72,2,.7],[3,0,69,6,.8],
     [4,0,72,3,.8],[4,4,74,2,.7],[5,0,76,4,.85],[6,0,81,4,.9],[7,0,79,6,.85]];
   const CHIPARP=[[0,0],[0,3],[0,5],[1,1],[1,4],[2,0],[2,3],[2,5],[3,1],[3,4],[4,0],[4,3],[4,5],[5,1],[5,4],[6,0],[6,3],[6,5],[7,1],[7,4]];
   const DRS={ boom:{k:[1,0,0,1,0,0,1,0],s:[0,0,1,0,0,0,1,0],h:[1,1,1,1,1,1,1,1]},
-              soft:{k:[1,0,0,0,0,0,1,0],s:[0,0,1,0,0,0,1,0],h:[1,0,1,1,1,0,1,1]} };
-  const ARR=[{n:"intro",p:"I",bars:2,dr:null,keys:1,bass:0,mel:null,chip:0},
+              soft:{k:[1,0,0,0,0,0,1,0],s:[0,0,1,0,0,0,1,0],h:[1,0,1,1,1,0,1,1]},
+              heart:{k:[1,0,0,0,0,0,0,0],s:[0,0,0,0,0,0,0,0],h:[0,0,1,0,0,0,1,0]} };
+  const OPEN=[{n:"intro",p:"I",bars:2,dr:null,keys:1,bass:0,mel:null,chip:0},
     {n:"A",p:"A",bars:8,dr:"soft",keys:1,bass:1,mel:"hook",chip:0},
     {n:"A'",p:"A",bars:8,dr:"boom",keys:1,bass:1,mel:"hook",counter:1,chip:0},
     {n:"B",p:"B",bars:8,dr:"boom",keys:1,bass:1,mel:"bline",chip:1},
@@ -968,6 +978,22 @@ const SONG=(()=>{
     {n:"break",p:"K",bars:2,dr:null,keys:1,bass:1,mel:null,chip:0},
     {n:"B'",p:"B",bars:8,dr:"boom",keys:1,bass:1,mel:"bline",counter:1,chip:1},
     {n:"outro",p:"O",bars:2,dr:"soft",keys:1,bass:1,mel:null,chip:0}];
+  /* 30-min arc: OPEN twice = the draft-1 opening exactly as heard (4:29), then nine arcs of
+     drift (time stopped, playing around) -> rise -> peak (focused) -> ease, then it's over:
+     ~4:40 relaxed wind-down. 620 bars ≈ 30:15 at 82bpm; loops back into the quiet intro. */
+  const ARR=[...OPEN,...OPEN];
+  const IP=["W","T","Y"], IM=["p1","p2","p3"];
+  for(let k=0;k<9;k++){ const pk=k%2?"B":"A", i3=k%3;
+    ARR.push({n:"drift"+k,p:IP[i3],bars:16,dr:i3===1?"heart":null,dv:.55,keys:2,bass:2,mel:IM[i3],chip:0});
+    ARR.push({n:"rise"+k+"a",p:pk,bars:8,dr:"soft",dv:.75,keys:1,bass:1,mel:IM[i3],chip:0});
+    ARR.push({n:"rise"+k+"b",p:pk,bars:8,dr:"boom",dv:.9,keys:1,bass:1,mel:"hook",counter:k%2,chip:0});
+    ARR.push({n:"peak"+k,p:pk,bars:12,dr:"boom",dv:1,keys:1,bass:1,mel:k%2?"bline":"hook",counter:1,chip:1});
+    ARR.push({n:"ease"+k,p:"K",bars:4,dr:null,keys:1,bass:2,mel:null,chip:0}); }
+  ARR.push({n:"after",p:"A",bars:16,dr:"soft",dv:.6,keys:1,bass:1,mel:"hook",chip:0});
+  ARR.push({n:"warm",p:"W",bars:24,dr:"heart",dv:.5,keys:2,bass:2,mel:"p2",chip:0});
+  ARR.push({n:"embers",p:"Y",bars:32,dr:null,keys:2,bass:2,mel:"p1",chip:0});
+  ARR.push({n:"rest",p:"O",bars:16,dr:null,keys:2,bass:2,mel:null,chip:0});
+  ARR.push({n:"last",p:"I",bars:8,dr:null,keys:2,bass:0,mel:null,chip:0});
   const LEN=ARR.reduce((a,s)=>a+s.bars*8,0);
   const TITLES={"Late Study":1};
   let pump=null;
@@ -996,6 +1022,11 @@ const SONG=(()=>{
     o.frequency.value=mtof(m); const g=ctx.createGain();
     g.gain.setValueAtTime(vel*.05,t); g.gain.exponentialRampToValueAtTime(.0001,t+.14);
     o.connect(g).connect(P()); o.start(t); o.stop(t+.16); }
+  function sBell(m,t,vel){ const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(vel*.12,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
+    const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=mtof(m);
+    const o2=ctx.createOscillator(); o2.type="sine"; o2.frequency.value=mtof(m+19); const g2=ctx.createGain(); g2.gain.value=.12;
+    o.connect(g); o2.connect(g2).connect(g); g.connect(P()); o.start(t);o2.start(t); o.stop(t+1.15);o2.stop(t+1.15); }
   function sKick(t,v){ const o=ctx.createOscillator(),g=ctx.createGain(); o.type="sine";
     o.frequency.setValueAtTime(105,t); o.frequency.exponentialRampToValueAtTime(44,t+.12);
     g.gain.setValueAtTime(.8*v,t); g.gain.exponentialRampToValueAtTime(.0001,t+.20);
@@ -1022,17 +1053,20 @@ const SONG=(()=>{
     const ch=prog[bar%prog.length], next=prog[(bar+1)%prog.length];
     if(e===0){ beatTimes.push(t); if(beatTimes.length>40)beatTimes.shift(); }
     if(e===4){ beatTimes.push(t); if(beatTimes.length>40)beatTimes.shift(); }
-    if(e===0&&s.keys) sKeys(CH[ch].v,t,beat*3.6,1);
-    if(s.bass){ for(const [ee,m,len,v] of bassLine(ch,next)) if(ee===e) sBass(m,t,step8*len*.92,v); }
+    if(e===0&&s.keys) sKeys(CH[ch].v,t,beat*(s.keys===2?7.2:3.6),s.keys===2?.8:1);
+    if(s.bass===2){ if(e===0) sBass(CH[ch].r,t,step8*7.4,.7); }
+    else if(s.bass){ for(const [ee,m,len,v] of bassLine(ch,next)) if(ee===e) sBass(m,t,step8*len*.92,v); }
     const mel= s.mel==="hook"? HOOK.concat(bar%4>=2?TAIL:[]) : s.mel==="bline"? BLINE : null;
     if(mel){ const mb= s.mel==="hook"? bar%2 : bar%8;
       for(const [mbar,ee,m,len,v] of mel) if(mbar===mb&&ee===e) sLead(m,t,step8*len*.95,v); }
+    else if(PLAYS[s.mel]){ const oct=(Math.floor(bar/4)%2)?12:0;
+      for(const [mbar,ee,m,,v] of PLAYS[s.mel]) if(mbar===bar%4&&ee===e) sBell(m+oct,t,v*(oct?.8:1)); }
     if(s.counter){ for(const [cb,ee,m,len,v] of COUNTER) if(cb===bar%8&&ee===e) sLead(m,t,step8*len,v*.8); }
     if(s.chip){ const vo=CH[ch].v; for(const [cb,ee] of CHIPARP) if(cb===bar%8&&ee===e) sChip(vo[(cb+ee)%vo.length]+24,t,.8); }
-    if(s.dr){ const D=DRS[s.dr], fill= bar%4===3 && e>=6;
-      if(D.k[e]&&!fill) sKick(t,1);
-      if(D.s[e]||fill) sSnare(t,fill? .5+.25*(e-6) : 1);
-      if(D.h[e]&&!fill) sHat(t,1, e===7&&bar%2===1); }
+    if(s.dr){ const D=DRS[s.dr], dv=s.dv||1, fill= s.dr!=="heart" && bar%4===3 && e>=6;
+      if(D.k[e]&&!fill) sKick(t,dv);
+      if(D.s[e]||fill) sSnare(t,(fill? .5+.25*(e-6) : 1)*dv);
+      if(D.h[e]&&!fill) sHat(t,dv, e===7&&bar%2===1); }
   }
   return { has:n=>!!TITLES[n], LEN, step8, SW, step };
 })();
