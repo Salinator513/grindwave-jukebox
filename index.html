@@ -940,6 +940,103 @@ function sfx(kind,mul){ try{ ensureSfx(); }catch(e){ return; }
 function bassFor(s,step,bar){ const root=chordTones(s,bar)[0]-24, fifth=root+7, q=step%16;
   switch(s.bass){ case "roots":return q===0?root:q===8?fifth:null; case "pad":return q===0?root:null;
     case "bounce":return (q%2===0)?(q===8?fifth:root):null; case "drive":return (q%4===0)?(q===12?fifth:root):(q===14?root:null); default:return q===0?root:null; } }
+
+/* ============================================================ AUTHORED SONGS (rework step 6)
+   SONG 001 "Late Study" (Lo-fi Cafe) — composed patterns, not dice. Draft 1, user-gated.
+   Titles with an authored song play it through the same master graph (volume/viz/media keys
+   all work); every other title keeps the generative engine. */
+let songPos=0;
+const SONG=(()=>{
+  const BPM=82, SW=.62, beat=60/BPM, step8=beat/2;
+  const CH={ Dm9:{v:[53,57,60,64],r:38}, G13:{v:[53,59,62,64],r:43}, Cma9:{v:[52,55,59,62],r:48},
+    Am7:{v:[52,57,60,64],r:45}, Fma7:{v:[52,57,60,65],r:41}, Em7:{v:[50,55,59,62],r:40}, G7s:{v:[53,57,60,62],r:43} };
+  const PROG={ A:["Dm9","G13","Cma9","Am7","Dm9","G13","Cma9","Am7"],
+    B:["Fma7","Em7","Dm9","G13","Fma7","Em7","Am7","G7s"], I:["Cma9","G7s"], K:["Dm9","G7s"], O:["Am7","G7s"] };
+  const HOOK=[[0,0,76,2,.9],[0,3,74,1,.7],[0,4,72,2,.8],[1,0,69,3,.85],[1,4,67,1,.6],[1,5,69,4,.75]];
+  const TAIL=[[1,4,64,1,.6],[1,5,67,1,.6],[1,6,72,3,.7]];
+  const COUNTER=[[0,6,79,1,.4],[1,2,81,2,.45],[2,6,76,1,.4],[3,2,74,2,.45],[5,2,79,3,.4],[7,2,72,4,.45]];
+  const BLINE=[[0,0,72,3,.8],[0,4,74,2,.7],[1,0,76,4,.85],[2,0,74,3,.8],[2,4,72,2,.7],[3,0,69,6,.8],
+    [4,0,72,3,.8],[4,4,74,2,.7],[5,0,76,4,.85],[6,0,81,4,.9],[7,0,79,6,.85]];
+  const CHIPARP=[[0,0],[0,3],[0,5],[1,1],[1,4],[2,0],[2,3],[2,5],[3,1],[3,4],[4,0],[4,3],[4,5],[5,1],[5,4],[6,0],[6,3],[6,5],[7,1],[7,4]];
+  const DRS={ boom:{k:[1,0,0,1,0,0,1,0],s:[0,0,1,0,0,0,1,0],h:[1,1,1,1,1,1,1,1]},
+              soft:{k:[1,0,0,0,0,0,1,0],s:[0,0,1,0,0,0,1,0],h:[1,0,1,1,1,0,1,1]} };
+  const ARR=[{n:"intro",p:"I",bars:2,dr:null,keys:1,bass:0,mel:null,chip:0},
+    {n:"A",p:"A",bars:8,dr:"soft",keys:1,bass:1,mel:"hook",chip:0},
+    {n:"A'",p:"A",bars:8,dr:"boom",keys:1,bass:1,mel:"hook",counter:1,chip:0},
+    {n:"B",p:"B",bars:8,dr:"boom",keys:1,bass:1,mel:"bline",chip:1},
+    {n:"A''",p:"A",bars:8,dr:"boom",keys:1,bass:1,mel:"hook",counter:1,chip:0},
+    {n:"break",p:"K",bars:2,dr:null,keys:1,bass:1,mel:null,chip:0},
+    {n:"B'",p:"B",bars:8,dr:"boom",keys:1,bass:1,mel:"bline",counter:1,chip:1},
+    {n:"outro",p:"O",bars:2,dr:"soft",keys:1,bass:1,mel:null,chip:0}];
+  const LEN=ARR.reduce((a,s)=>a+s.bars*8,0);
+  const TITLES={"Late Study":1};
+  let pump=null;
+  const P=()=>{ if(!pump||pump.context!==ctx){ pump=ctx.createGain(); pump.gain.value=1; pump.connect(master); } return pump; };
+  function sKeys(vo,t,dur,vel){ const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2400;
+    const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vel*.11,t+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    const tr=ctx.createOscillator(),tg=ctx.createGain(); tr.frequency.value=4.6; tg.gain.value=140; tr.connect(tg).connect(lp.frequency); tr.start(t); tr.stop(t+dur);
+    vo.forEach((m,i)=>{ const o=ctx.createOscillator(); o.type=i%2?"sine":"triangle"; o.frequency.value=mtof(m);
+      o.detune.value=(Math.random()*8-4); o.connect(lp); o.start(t+i*.012); o.stop(t+dur+.05); });
+    lp.connect(g).connect(P()); }
+  function sBass(m,t,dur,vel){ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=mtof(m);
+    const o2=ctx.createOscillator(); o2.type="triangle"; o2.frequency.value=mtof(m); const g2=ctx.createGain(); g2.gain.value=.4;
+    const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vel*.34,t+.015);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); o2.connect(g2).connect(g); g.connect(P()); o.start(t);o2.start(t); o.stop(t+dur+.04);o2.stop(t+dur+.04); }
+  function sLead(m,t,dur,vel){ const lp=ctx.createBiquadFilter(); lp.type="lowpass";
+    lp.frequency.setValueAtTime(3200,t); lp.frequency.exponentialRampToValueAtTime(1200,t+dur);
+    const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vel*.16,t+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=mtof(m);
+    const o2=ctx.createOscillator(); o2.type="sine"; o2.frequency.value=mtof(m+12); const g2=ctx.createGain(); g2.gain.value=.18;
+    const vb=ctx.createOscillator(),vg=ctx.createGain(); vb.frequency.value=5.2; vg.gain.value=4.5; vb.connect(vg).connect(o.detune); vb.start(t+.12); vb.stop(t+dur);
+    o.connect(lp); o2.connect(g2).connect(lp); lp.connect(g).connect(P()); o.start(t);o2.start(t); o.stop(t+dur+.05);o2.stop(t+dur+.05); }
+  function sChip(m,t,vel){ const o=ctx.createOscillator(); o.setPeriodicWave(pulseWave(.25));
+    o.frequency.value=mtof(m); const g=ctx.createGain();
+    g.gain.setValueAtTime(vel*.05,t); g.gain.exponentialRampToValueAtTime(.0001,t+.14);
+    o.connect(g).connect(P()); o.start(t); o.stop(t+.16); }
+  function sKick(t,v){ const o=ctx.createOscillator(),g=ctx.createGain(); o.type="sine";
+    o.frequency.setValueAtTime(105,t); o.frequency.exponentialRampToValueAtTime(44,t+.12);
+    g.gain.setValueAtTime(.8*v,t); g.gain.exponentialRampToValueAtTime(.0001,t+.20);
+    const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2000;
+    o.connect(lp).connect(g).connect(master); o.start(t);o.stop(t+.22);
+    const pg=P().gain; pg.cancelScheduledValues(t); pg.setValueAtTime(.72,t); pg.linearRampToValueAtTime(1,t+beat*.7); }
+  function sSnare(t,v){ const s=noiseSrc(.16),f=ctx.createBiquadFilter(),g=ctx.createGain();
+    f.type="bandpass"; f.frequency.value=1700; f.Q.value=.8;
+    g.gain.setValueAtTime(.3*v,t); g.gain.exponentialRampToValueAtTime(.0001,t+.14);
+    s.connect(f).connect(g).connect(master); s.start(t);s.stop(t+.18);
+    const o=ctx.createOscillator(),og=ctx.createGain(); o.type="triangle";
+    o.frequency.setValueAtTime(240,t); o.frequency.exponentialRampToValueAtTime(160,t+.08);
+    og.gain.setValueAtTime(.14*v,t); og.gain.exponentialRampToValueAtTime(.0001,t+.1);
+    o.connect(og).connect(master); o.start(t);o.stop(t+.11); }
+  function sHat(t,v,open){ const s=noiseSrc(open?.11:.045),f=ctx.createBiquadFilter(),g=ctx.createGain();
+    f.type="highpass"; f.frequency.value=6800;
+    g.gain.setValueAtTime((open?.11:.085)*v,t); g.gain.exponentialRampToValueAtTime(.0001,t+(open?.11:.05));
+    s.connect(f).connect(g).connect(master); s.start(t);s.stop(t+.13); }
+  function bassLine(ch,next){ const r=CH[ch].r, nr=CH[next].r;
+    return [[0,r,3,.9],[3, r+7>nr? r-5 : r+7,1,.55],[4,r,2,.7],[6,r+7,1,.5],[7, nr>r? nr-1:nr+1,1,.6]]; }
+  function secAt(p8){ let acc=0; for(const s of ARR){ const n=s.bars*8; if(p8<acc+n) return {s,off:p8-acc}; acc+=n; } }
+  function step(p8,t){
+    const {s,off}=secAt(p8); const bar=Math.floor(off/8), e=off%8, prog=PROG[s.p];
+    const ch=prog[bar%prog.length], next=prog[(bar+1)%prog.length];
+    if(e===0){ beatTimes.push(t); if(beatTimes.length>40)beatTimes.shift(); }
+    if(e===4){ beatTimes.push(t); if(beatTimes.length>40)beatTimes.shift(); }
+    if(e===0&&s.keys) sKeys(CH[ch].v,t,beat*3.6,1);
+    if(s.bass){ for(const [ee,m,len,v] of bassLine(ch,next)) if(ee===e) sBass(m,t,step8*len*.92,v); }
+    const mel= s.mel==="hook"? HOOK.concat(bar%4>=2?TAIL:[]) : s.mel==="bline"? BLINE : null;
+    if(mel){ const mb= s.mel==="hook"? bar%2 : bar%8;
+      for(const [mbar,ee,m,len,v] of mel) if(mbar===mb&&ee===e) sLead(m,t,step8*len*.95,v); }
+    if(s.counter){ for(const [cb,ee,m,len,v] of COUNTER) if(cb===bar%8&&ee===e) sLead(m,t,step8*len,v*.8); }
+    if(s.chip){ const vo=CH[ch].v; for(const [cb,ee] of CHIPARP) if(cb===bar%8&&ee===e) sChip(vo[(cb+ee)%vo.length]+24,t,.8); }
+    if(s.dr){ const D=DRS[s.dr], fill= bar%4===3 && e>=6;
+      if(D.k[e]&&!fill) sKick(t,1);
+      if(D.s[e]||fill) sSnare(t,fill? .5+.25*(e-6) : 1);
+      if(D.h[e]&&!fill) sHat(t,1, e===7&&bar%2===1); }
+  }
+  return { has:n=>!!TITLES[n], LEN, step8, SW, step };
+})();
+
 function regen(){ const v=station.vary?loopN:(loopN%station.loops); const rng=mulberry32((station.key*131+station.bpm*17+v*2654435761+salt)>>>0); mel=genMelody(station,rng); }
 function playStep(step,t){
   const bar=Math.floor(step/16)%BARS, s=step%16;
@@ -960,22 +1057,25 @@ function playStep(step,t){
   if(sectionKey==="forest" && s===0 && Math.random()<.5) bird(t+Math.random()*(60/station.bpm));
 }
 function scheduler(){ if(nextTime < ctx.currentTime-0.25) nextTime=ctx.currentTime+0.05;
+  if(SONG.has(station.name)){
+    while(nextTime < ctx.currentTime+AHEAD){ let t=nextTime; if(songPos%2===1) t+=(SONG.SW-.5)*2*SONG.step8;
+      SONG.step(songPos,t); nextTime+=SONG.step8; songPos=(songPos+1)%SONG.LEN; } return; }
   const sixteenth=(60/station.bpm)/4;
   while(nextTime < ctx.currentTime+AHEAD){ let t=nextTime; if(curStep%2===1 && station.drums==="swing") t+=sixteenth*0.32;
     playStep(curStep,t); nextTime+=sixteenth; curStep=(curStep+1)%(16*BARS); } }
 function start(){ ensureAudio(); if(ctx.state==="suspended")ctx.resume(); if(playing)return;
-  playing=true; curStep=0; loopN=0; beatTimes=[]; swapBus(); nextTime=ctx.currentTime+0.08; regen();
+  playing=true; curStep=0; songPos=0; loopN=0; beatTimes=[]; swapBus(); nextTime=ctx.currentTime+0.08; regen();
   master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(.0001,ctx.currentTime);
   master.gain.exponentialRampToValueAtTime(volume,ctx.currentTime+0.5);
   timer=setInterval(scheduler,120); startAmbience(); try{$("silent").play().catch(()=>{});}catch(e){} setUI(); updateMedia(); }
 function stop(){ if(!playing)return; playing=false; clearInterval(timer); timer=null; stopAmbience();
   if(master) master.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+0.25); try{$("silent").pause();}catch(e){} setUI(); updateMedia(); }
 function setStation(i){ station=STATIONS[(i+STATIONS.length)%STATIONS.length]; salt=(Math.random()*4294967296)>>>0;
-  applyTheme(); curStep=0; loopN=0; beatTimes=[]; if(playing){ swapBus(); nextTime=ctx.currentTime+0.06; regen(); setRainLevel(); } renderList(); setUI(); updateMedia(); }
-function shuffle(){ salt=(salt+0x9e3779b1)>>>0; curStep=0; if(playing){ swapBus(); nextTime=ctx.currentTime+0.04; regen(); } flash(); }
+  applyTheme(); curStep=0; songPos=0; loopN=0; beatTimes=[]; if(playing){ swapBus(); nextTime=ctx.currentTime+0.06; regen(); setRainLevel(); } renderList(); setUI(); updateMedia(); }
+function shuffle(){ salt=(salt+0x9e3779b1)>>>0; curStep=0; songPos=0; if(playing){ swapBus(); nextTime=ctx.currentTime+0.04; regen(); } flash(); }
 function setSection(key){ if(!SECTIONS[key])return; sectionKey=key; STATIONS=SECTIONS[key]; station=STATIONS[0];
   document.body.dataset.skin=key; setBgImage(key); setBarColor(key); renderTabs(); $("tagtxt").textContent=SECTION_META[key].tag;
-  salt=(Math.random()*4294967296)>>>0; curStep=0; loopN=0; beatTimes=[]; applyTheme(); renderList(); setUI(); fxReset();
+  salt=(Math.random()*4294967296)>>>0; curStep=0; songPos=0; loopN=0; beatTimes=[]; applyTheme(); renderList(); setUI(); fxReset();
   const wr=document.querySelector(".wrap"); if(wr&&!RMOT.matches){ wr.classList.remove("morphing"); void wr.offsetWidth; wr.classList.add("morphing"); setTimeout(()=>wr.classList.remove("morphing"),600); }  // chassis morph
   coder.st="type"; coder.until=0; lastShellDim=""; $("shell").style.filter="";
   if(playing){ swapBus(); nextTime=ctx.currentTime+0.06; regen(); startAmbience(); } updateMedia(); savePrefs(); }
