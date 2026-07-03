@@ -998,17 +998,21 @@ const SONG=(()=>{
   const TITLES={"Late Study":1};
   let pump=null;
   const P=()=>{ if(!pump||pump.context!==ctx){ pump=ctx.createGain(); pump.gain.value=1; pump.connect(master); } return pump; };
-  /* 3am bed: a steady high ring (stay-up-late ring, constant for the whole song) over slowly
-     crossfading harmonic drone voices — always something in the bg; the voices breathe with
-     the arcs (leaner at peaks, fuller in drifts), the ring never moves. */
+  /* 3am bed: always something in the bg, and it moves with the song — a high ring gliding
+     between the song's common tones every 8 bars, drone voices rotating faster with open
+     filters when the tune builds, darker and lazier in the drifts. */
   const DVOICE=[[[62,.45,"triangle"],[69,.4,"triangle"]], [[69,.45,"sine"],[76,.3,"sine"]],
     [[62,.35,"sine"],[74,.3,"sine"],[67,.15,"sine"]], [[76,.32,"sine"],[81,.3,"sine"]]];
-  const DSEQ=[0,1,2,3,1,3,0,2];
-  let drn=null, drnSec=null, drnG16=-1, drnWatch=null;
+  let drn=null, drnSec=null, drnGrp=-1, drnR8=-1, drnTone=0, drnAmbT=-1, drnWatch=null;
+  /* vinyl noise plan: absent for the whole opening, slips in at the first drift (4:29),
+     then stays far back — quietest under peaks, a touch fuller in drifts and the ending */
+  function ambT(bar,s){ if(bar<92) return .0001;
+    return (s.dr==="boom"? .004 : s.dr==="soft"? .005 : .006) + (bar>=524? .0015 : 0); }
   function drnKill(){ const d=drn; if(!d) return; drn=null;
     try{ const tt=d.ctx.currentTime; d.ring.gain.cancelScheduledValues(tt); d.ring.gain.setValueAtTime(d.ring.gain.value,tt); d.ring.gain.linearRampToValueAtTime(.0001,tt+.4);
       d.pad.gain.cancelScheduledValues(tt); d.pad.gain.setValueAtTime(d.pad.gain.value,tt); d.pad.gain.linearRampToValueAtTime(.0001,tt+.4); }catch(e){}
     setTimeout(()=>{ try{ d.oscs.concat(d.voice?d.voice.o:[]).forEach(o=>{try{o.stop()}catch(e){}}); d.ring.disconnect(); d.pad.disconnect(); }catch(e){} },600);
+    if(playing&&!TITLES[station.name]) try{ startAmbience(); }catch(e){}
     if(drnWatch){ clearInterval(drnWatch); drnWatch=null; } }
   function drnOn(t){ if(drn&&drn.ctx===ctx) return; if(drn) drnKill();
     const ring=ctx.createGain(); ring.gain.setValueAtTime(.0001,t); ring.gain.linearRampToValueAtTime(1,t+8); ring.connect(master);
@@ -1016,24 +1020,41 @@ const SONG=(()=>{
     const r2=ctx.createOscillator(); r2.type="sine"; r2.frequency.value=mtof(93); const g2=ctx.createGain(); g2.gain.value=.006; r2.connect(g2).connect(ring); r2.start(t);
     const lfo=ctx.createOscillator(),lg=ctx.createGain(); lfo.frequency.value=.05; lg.gain.value=.002; lfo.connect(lg).connect(g2.gain); lfo.start(t);
     const pad=ctx.createGain(); pad.gain.value=.0001; pad.connect(P());
-    drn={ctx,ring,pad,oscs:[r1,r2,lfo],voice:null};
-    drnSec=null; drnG16=-1;
+    drn={ctx,ring,pad,r1,r2,oscs:[r1,r2,lfo],voice:null};
+    drnSec=null; drnGrp=-1; drnR8=-1; drnTone=81; drnAmbT=-1;
     drnWatch=setInterval(()=>{ if(!drn){ clearInterval(drnWatch); drnWatch=null; return; }
       if(!playing||drn.ctx!==ctx||!TITLES[station.name]) drnKill(); },300); }
-  function drnVoice(i,t){ const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2400;
-    const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.032,t+12);
+  function drnVoice(i,t,fade,bright){ const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=bright;
+    const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.032,t+fade);
     const o=[]; for(const [m,w,ty] of DVOICE[i]){ const x=ctx.createOscillator(); x.type=ty; x.frequency.value=mtof(m);
       x.detune.value=i%2?4:-4; const og=ctx.createGain(); og.gain.value=w; x.connect(og).connect(lp); x.start(t); o.push(x); }
-    lp.connect(g).connect(drn.pad); return {g,o}; }
+    lp.connect(g).connect(drn.pad); return {g,o,lp}; }
   function drnStep(s,p8,t){ drnOn(t); if(!drn) return;
-    const g16=Math.floor(p8/128);
-    if(g16!==drnG16){ drnG16=g16;
+    const boom=s.dr==="boom", bright= boom?3400: s.dr?2500:1700;
+    const per=boom?64:128, fade=boom?6:12, grp=Math.floor(p8/per);
+    if(grp!==drnGrp){ drnGrp=grp;
       if(drn.voice){ const v=drn.voice; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(.032,t);
-        v.g.gain.linearRampToValueAtTime(.0001,t+12); v.o.forEach(x=>x.stop(t+12.5)); }
-      drn.voice=drnVoice(DSEQ[g16%8],t); }
+        v.g.gain.linearRampToValueAtTime(.0001,t+fade); v.o.forEach(x=>x.stop(t+fade+.5)); }
+      const set= boom?[1,3]:[0,2,3,1];
+      drn.voice=drnVoice(set[grp%set.length],t,fade,bright); }
+    const r8=Math.floor(p8/64);
+    if(r8!==drnR8){ drnR8=r8;
+      const tones= boom?[81,79,88,86]:[81,84,86,88], tone=tones[r8%4];
+      if(tone!==drnTone){ drnTone=tone;
+        for(const [o,off] of [[drn.r1,0],[drn.r2,12]]){ const f=o.frequency;
+          f.cancelScheduledValues(t); f.setValueAtTime(Math.max(40,f.value),t);
+          f.exponentialRampToValueAtTime(mtof(tone+off),t+5); } } }
     if(s!==drnSec){ drnSec=s; const tgt=(1.35-.7*(s.dv||1))*.9;
       drn.pad.gain.cancelScheduledValues(t); drn.pad.gain.setValueAtTime(Math.max(.0001,drn.pad.gain.value),t);
-      drn.pad.gain.linearRampToValueAtTime(tgt,t+4); } }
+      drn.pad.gain.linearRampToValueAtTime(tgt,t+4);
+      drn.ring.gain.cancelScheduledValues(t); drn.ring.gain.setValueAtTime(Math.max(.0001,drn.ring.gain.value),t);
+      drn.ring.gain.linearRampToValueAtTime(boom?.6: s.dr?.85:1.1,t+4);
+      if(drn.voice&&drn.voice.lp){ const f=drn.voice.lp.frequency;
+        f.cancelScheduledValues(t); f.setValueAtTime(f.value,t); f.linearRampToValueAtTime(bright,t+4); } }
+    const at=ambT(Math.floor(p8/8),s);
+    if(at!==drnAmbT&&amb&&amb.g){ drnAmbT=at; const ag=amb.g.gain;
+      ag.cancelScheduledValues(t); ag.setValueAtTime(Math.max(.0001,ag.value),t);
+      ag.exponentialRampToValueAtTime(at, t+(at<.001?2:10)); } }
   function sKeys(vo,t,dur,vel){ const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2400;
     const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vel*.11,t+.02);
     g.gain.exponentialRampToValueAtTime(.0001,t+dur);
