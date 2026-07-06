@@ -998,60 +998,81 @@ const SONG=(()=>{
   const TITLES={"Late Study":1};
   let pump=null;
   const P=()=>{ if(!pump||pump.context!==ctx){ pump=ctx.createGain(); pump.gain.value=1; pump.connect(master); } return pump; };
-  /* 3am bed: always something in the bg, and it moves with the song — a high ring gliding
-     between the song's common tones every 8 bars, drone voices rotating faster with open
-     filters when the tune builds, darker and lazier in the drifts. */
-  const DVOICE=[[[62,.45,"triangle"],[69,.4,"triangle"]], [[69,.45,"sine"],[76,.3,"sine"]],
-    [[62,.35,"sine"],[74,.3,"sine"],[67,.15,"sine"]], [[76,.32,"sine"],[81,.3,"sine"]]];
-  let drn=null, drnSec=null, drnGrp=-1, drnR8=-1, drnTone=0, drnAmbT=-1, drnWatch=null;
+  /* 3am bed (rework 2026-07-06, per docs/SONG001_BED_AUDIT.md): the room, not a tone.
+     The old bed (sustained naked sines at 880-2637 Hz gliding between pitches) was the
+     acoustic signature of a fan whine. New rule: nothing sustained above ~300 Hz. Three
+     layers — dark breathing noise "air" (the room itself), a low D hearth drone felt more
+     than heard (D fits every chord in the song), and occasional soft blooms on tones of
+     the chord actually playing. Fuller/darker in the drifts, leaner/rarer under peaks;
+     drone + blooms ride the sidechain pump so the song breathes through the bed. */
+  const DVOICE=[[[38,.5,"triangle"],[45,.34,"triangle"],[50,.2,"sine"]],
+    [[38,.44,"sine"],[50,.3,"triangle"],[45,.22,"sine"]],
+    [[26,.42,"sine"],[38,.34,"triangle"],[45,.18,"triangle"]],
+    [[38,.48,"triangle"],[45,.26,"sine"],[57,.12,"sine"]]];
+  let drn=null, drnSec=null, drnGrp=-1, drnAmbT=-1, drnWatch=null;
   /* vinyl noise plan: absent for the whole opening, slips in at the first drift (4:29),
      then stays far back — quietest under peaks, a touch fuller in drifts and the ending */
   function ambT(bar,s){ if(bar<92) return .0001;
     return (s.dr==="boom"? .004 : s.dr==="soft"? .005 : .006) + (bar>=524? .0015 : 0); }
   function drnKill(){ const d=drn; if(!d) return; drn=null;
-    try{ const tt=d.ctx.currentTime; d.ring.gain.cancelScheduledValues(tt); d.ring.gain.setValueAtTime(d.ring.gain.value,tt); d.ring.gain.linearRampToValueAtTime(.0001,tt+.4);
-      d.pad.gain.cancelScheduledValues(tt); d.pad.gain.setValueAtTime(d.pad.gain.value,tt); d.pad.gain.linearRampToValueAtTime(.0001,tt+.4); }catch(e){}
-    setTimeout(()=>{ try{ d.oscs.concat(d.voice?d.voice.o:[]).forEach(o=>{try{o.stop()}catch(e){}}); d.ring.disconnect(); d.pad.disconnect(); }catch(e){} },600);
+    try{ const tt=d.ctx.currentTime; for(const p of [d.airg.gain,d.low.gain,d.glow.gain]){
+      p.cancelScheduledValues(tt); p.setValueAtTime(Math.max(.0001,p.value),tt); p.linearRampToValueAtTime(.0001,tt+.4); } }catch(e){}
+    setTimeout(()=>{ try{ d.oscs.concat(d.voice?d.voice.o:[]).forEach(o=>{try{o.stop()}catch(e){}}); d.airg.disconnect(); d.low.disconnect(); d.glow.disconnect(); }catch(e){} },600);
     if(playing&&!TITLES[station.name]) try{ startAmbience(); }catch(e){}
     if(drnWatch){ clearInterval(drnWatch); drnWatch=null; } }
   function drnOn(t){ if(drn&&drn.ctx===ctx) return; if(drn) drnKill();
-    const ring=ctx.createGain(); ring.gain.setValueAtTime(.0001,t); ring.gain.linearRampToValueAtTime(1,t+8); ring.connect(master);
-    const r1=ctx.createOscillator(); r1.type="sine"; r1.frequency.value=mtof(81); const g1=ctx.createGain(); g1.gain.value=.014; r1.connect(g1).connect(ring); r1.start(t);
-    const r2=ctx.createOscillator(); r2.type="sine"; r2.frequency.value=mtof(93); const g2=ctx.createGain(); g2.gain.value=.006; r2.connect(g2).connect(ring); r2.start(t);
-    const lfo=ctx.createOscillator(),lg=ctx.createGain(); lfo.frequency.value=.05; lg.gain.value=.002; lfo.connect(lg).connect(g2.gain); lfo.start(t);
-    const pad=ctx.createGain(); pad.gain.value=.0001; pad.connect(P());
-    drn={ctx,ring,pad,r1,r2,oscs:[r1,r2,lfo],voice:null};
-    drnSec=null; drnGrp=-1; drnR8=-1; drnTone=81; drnAmbT=-1;
+    /* room air: looped brown noise, lowpassed dark, cutoff wandering and gain breathing at
+       human rates — broadband, so there is no pitch for the ear to lock onto */
+    const ab=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),ad=ab.getChannelData(0);
+    let acc=0; for(let i=0;i<ad.length;i++){ acc=(acc+.02*(Math.random()*2-1))/1.02; ad[i]=acc*3.2; }
+    const asrc=ctx.createBufferSource(); asrc.buffer=ab; asrc.loop=true;
+    const alp=ctx.createBiquadFilter(); alp.type="lowpass"; alp.frequency.value=560; alp.Q.value=.3;
+    const airg=ctx.createGain(); airg.gain.value=.0001;  // direct assign: survives the section-ramp cancelScheduledValues
+    const wnd=ctx.createOscillator(),wg=ctx.createGain(); wnd.frequency.value=.045; wg.gain.value=170; wnd.connect(wg).connect(alp.frequency); wnd.start(t);
+    const brth=ctx.createOscillator(),bg=ctx.createGain(); brth.frequency.value=.07; bg.gain.value=.004; brth.connect(bg).connect(airg.gain); brth.start(t);
+    asrc.connect(alp).connect(airg).connect(master); asrc.start(t);
+    const low=ctx.createGain(); low.gain.value=.0001; low.connect(P());   // hearth drone bus — ducks with the kick
+    const glow=ctx.createGain(); glow.gain.value=.55; glow.connect(P());  // bloom bus
+    drn={ctx,airg,alp,low,glow,oscs:[asrc,wnd,brth],voice:null};
+    drnSec=null; drnGrp=-1; drnAmbT=-1;
     drnWatch=setInterval(()=>{ if(!drn){ clearInterval(drnWatch); drnWatch=null; return; }
       if(!playing||drn.ctx!==ctx||!TITLES[station.name]) drnKill(); },300); }
-  function drnVoice(i,t,fade,bright){ const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=bright;
-    const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.032,t+fade);
+  function drnVoice(i,t,fade,dark){ const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=dark;
+    const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.055,t+fade);
     const o=[]; for(const [m,w,ty] of DVOICE[i]){ const x=ctx.createOscillator(); x.type=ty; x.frequency.value=mtof(m);
-      x.detune.value=i%2?4:-4; const og=ctx.createGain(); og.gain.value=w; x.connect(og).connect(lp); x.start(t); o.push(x); }
-    lp.connect(g).connect(drn.pad); return {g,o,lp}; }
-  function drnStep(s,p8,t){ drnOn(t); if(!drn) return;
-    const boom=s.dr==="boom", bright= boom?3400: s.dr?2500:1700;
+      x.detune.value=o.length%2?5:-5; const og=ctx.createGain(); og.gain.value=w; x.connect(og).connect(lp); x.start(t); o.push(x); }
+    lp.connect(g).connect(drn.low); return {g,o,lp}; }
+  /* distant bloom: a soft chord tone that rises over ~2.4s and dies over ~5s, with a faint
+     shimmer — the "high, far away" element as an event, never a held tone */
+  function drnBloom(m,t,pk){ const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(pk,t+2.4); g.gain.exponentialRampToValueAtTime(.0001,t+7.2);
+    const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=1500;
+    const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=mtof(m);
+    const o2=ctx.createOscillator(); o2.type="sine"; o2.frequency.value=mtof(m+12); const g2=ctx.createGain(); g2.gain.value=.15;
+    const sh=ctx.createOscillator(),sg=ctx.createGain(); sh.frequency.value=.31; sg.gain.value=5; sh.connect(sg).connect(o.detune);
+    o.connect(lp); o2.connect(g2).connect(lp); lp.connect(g).connect(drn.glow);
+    [o,o2,sh].forEach(x=>{ x.start(t); x.stop(t+7.4); }); }
+  function drnStep(s,p8,t,ch){ drnOn(t); if(!drn) return;
+    const boom=s.dr==="boom", bar=Math.floor(p8/8), dark= boom?420: s.dr?340:280;
     const per=boom?64:128, fade=boom?6:12, grp=Math.floor(p8/per);
     if(grp!==drnGrp){ drnGrp=grp;
-      if(drn.voice){ const v=drn.voice; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(.032,t);
+      if(drn.voice){ const v=drn.voice; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(.055,t);
         v.g.gain.linearRampToValueAtTime(.0001,t+fade); v.o.forEach(x=>x.stop(t+fade+.5)); }
-      const set= boom?[1,3]:[0,2,3,1];
-      drn.voice=drnVoice(set[grp%set.length],t,fade,bright); }
-    const r8=Math.floor(p8/64);
-    if(r8!==drnR8){ drnR8=r8;
-      const tones= boom?[81,79,88,86]:[81,84,86,88], tone=tones[r8%4];
-      if(tone!==drnTone){ drnTone=tone;
-        for(const [o,off] of [[drn.r1,0],[drn.r2,12]]){ const f=o.frequency;
-          f.cancelScheduledValues(t); f.setValueAtTime(Math.max(40,f.value),t);
-          f.exponentialRampToValueAtTime(mtof(tone+off),t+5); } } }
-    if(s!==drnSec){ drnSec=s; const tgt=(1.35-.7*(s.dv||1))*.9;
-      drn.pad.gain.cancelScheduledValues(t); drn.pad.gain.setValueAtTime(Math.max(.0001,drn.pad.gain.value),t);
-      drn.pad.gain.linearRampToValueAtTime(tgt,t+4);
-      drn.ring.gain.cancelScheduledValues(t); drn.ring.gain.setValueAtTime(Math.max(.0001,drn.ring.gain.value),t);
-      drn.ring.gain.linearRampToValueAtTime(boom?.6: s.dr?.85:1.1,t+4);
+      const set= boom?[0,1]:[0,2,3,1];
+      drn.voice=drnVoice(set[grp%set.length],t,fade,dark); }
+    const every= boom?8: s.dr?4:2;   // blooms: sparse under drums, a slow overlapping canopy in the drifts
+    if(bar%every===1){ const vo=CH[ch].v, k=Math.floor(bar/every);
+      drnBloom(vo[(k*3+1)%vo.length]+(k%3===2?24:12), t, boom?.015:.022); }
+    if(s!==drnSec){ drnSec=s; const dv=s.dv||1;
+      drn.low.gain.cancelScheduledValues(t); drn.low.gain.setValueAtTime(Math.max(.0001,drn.low.gain.value),t);
+      drn.low.gain.linearRampToValueAtTime((1.3-.6*dv)*.85,t+5);
+      const ag=drn.airg.gain, av= boom?.018: s.dr?.024:.03;
+      ag.cancelScheduledValues(t); ag.setValueAtTime(Math.max(.0001,ag.value),t); ag.linearRampToValueAtTime(av,t+6);
+      const af=drn.alp.frequency, ac= boom?880: s.dr?700:560;
+      af.cancelScheduledValues(t); af.setValueAtTime(Math.max(200,af.value),t); af.linearRampToValueAtTime(ac,t+6);
       if(drn.voice&&drn.voice.lp){ const f=drn.voice.lp.frequency;
-        f.cancelScheduledValues(t); f.setValueAtTime(f.value,t); f.linearRampToValueAtTime(bright,t+4); } }
-    const at=ambT(Math.floor(p8/8),s);
+        f.cancelScheduledValues(t); f.setValueAtTime(f.value,t); f.linearRampToValueAtTime(dark,t+5); } }
+    const at=ambT(bar,s);
     if(at!==drnAmbT&&amb&&amb.g){ drnAmbT=at; const ag=amb.g.gain;
       ag.cancelScheduledValues(t); ag.setValueAtTime(Math.max(.0001,ag.value),t);
       ag.exponentialRampToValueAtTime(at, t+(at<.001?2:10)); } }
@@ -1108,7 +1129,7 @@ const SONG=(()=>{
   function step(p8,t){
     const {s,off}=secAt(p8); const bar=Math.floor(off/8), e=off%8, prog=PROG[s.p];
     const ch=prog[bar%prog.length], next=prog[(bar+1)%prog.length];
-    if(e===0){ beatTimes.push(t); if(beatTimes.length>40)beatTimes.shift(); drnStep(s,p8,t); }
+    if(e===0){ beatTimes.push(t); if(beatTimes.length>40)beatTimes.shift(); drnStep(s,p8,t,ch); }
     if(e===4){ beatTimes.push(t); if(beatTimes.length>40)beatTimes.shift(); }
     if(e===0&&s.keys) sKeys(CH[ch].v,t,beat*(s.keys===2?7.2:3.6),s.keys===2?.8:1);
     if(s.bass===2){ if(e===0) sBass(CH[ch].r,t,step8*7.4,.7); }

@@ -39,11 +39,14 @@ A copy of the music audit also lives in this repo at `docs/MUSIC_REPETITIVENESS_
   dominate; playback is continuous (no hard outro) and the Reshuffle button stays.
 - Sasha is the final listening/visual gate; the assistants cannot approve music by ear.
 
-## Current focus (as of commit 909c9cb)
+## Current focus (as of the 2026-07-06 bed rework)
 
 **SONG 001 "Late Study"** — Lo-fi Café, track 1: an authored ~30-minute song (not the old
-generative engine). Latest work made the "3am" background bed dynamic (a wandering high ring
-+ crossfading drones) and pushed the vinyl crackle to enter late (silent for the first 4:29,
-then far back). Other tracks/stations still use the generative engine for A/B comparison.
-Open question awaiting Sasha's verdict: does the bg feel alive but ever-present, and is the
-noise entrance at 4:29 far enough back?
+generative engine). Sasha rejected the 909c9cb bed ("whining tone that sounds like an
+annoying overworked computer fan… I don't like the bed's sound whatsoever"), so the bed was
+fully reworked per `docs/SONG001_BED_AUDIT.md`: the old sustained high sine ring + midrange
+drones are gone; the new bed is a dark breathing noise "air", a low D hearth drone, and
+occasional soft blooms on tones of the chord actually playing — nothing sustained above
+~300 Hz. The 30-minute arc and the 4:29 vinyl-crackle entrance are unchanged. Other
+tracks/stations still use the generative engine for A/B comparison. Awaiting Sasha's
+listening verdict on the new bed.
