@@ -1,4 +1,4 @@
-const CACHE_NAME = "grindwave-offline-v5";
+const CACHE_NAME = "grindwave-offline-v6";
 const OFFLINE_FILES = [
   "./",
   "./index.html",

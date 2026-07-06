@@ -998,26 +998,24 @@ const SONG=(()=>{
   const TITLES={"Late Study":1};
   let pump=null;
   const P=()=>{ if(!pump||pump.context!==ctx){ pump=ctx.createGain(); pump.gain.value=1; pump.connect(master); } return pump; };
-  /* 3am bed (rework 2026-07-06, per docs/SONG001_BED_AUDIT.md): the room, not a tone.
-     The old bed (sustained naked sines at 880-2637 Hz gliding between pitches) was the
-     acoustic signature of a fan whine. New rule: nothing sustained above ~300 Hz. Three
-     layers — dark breathing noise "air" (the room itself), a low D hearth drone felt more
-     than heard (D fits every chord in the song), and occasional soft blooms on tones of
-     the chord actually playing. Fuller/darker in the drifts, leaner/rarer under peaks;
-     drone + blooms ride the sidechain pump so the song breathes through the bed. */
-  const DVOICE=[[[38,.5,"triangle"],[45,.34,"triangle"],[50,.2,"sine"]],
-    [[38,.44,"sine"],[50,.3,"triangle"],[45,.22,"sine"]],
-    [[26,.42,"sine"],[38,.34,"triangle"],[45,.18,"triangle"]],
-    [[38,.48,"triangle"],[45,.26,"sine"],[57,.12,"sine"]]];
-  let drn=null, drnSec=null, drnGrp=-1, drnAmbT=-1, drnWatch=null;
+  /* 3am bed v2 (2026-07-06, pad rework): the "synth thing" the user asked for — a warm
+     detuned-saw PAD in the background that plays the chord actually sounding. Kept anti-fan
+     per docs/SONG001_BED_AUDIT.md: the pad is DARK (lowpassed ~330-1360 Hz), BROADBAND
+     (detuned saws + chorus, never a naked sine), always MOVING (chorus LFO on detune + a
+     slow filter sweep + a breathing gain) and HARMONY-AWARE, so it reads as a held chord
+     drifting behind the song, not a machine whine. The room air (broadband brown-noise
+     floor) and the late vinyl crackle from the audited rework are kept; the pad replaces the
+     old hearth drone + blooms. The pad rides the sidechain pump (breathes with the kick);
+     the air stays on master — a room doesn't duck. */
+  let drn=null, drnSec=null, drnAmbT=-1, drnWatch=null;
   /* vinyl noise plan: absent for the whole opening, slips in at the first drift (4:29),
      then stays far back — quietest under peaks, a touch fuller in drifts and the ending */
   function ambT(bar,s){ if(bar<92) return .0001;
     return (s.dr==="boom"? .004 : s.dr==="soft"? .005 : .006) + (bar>=524? .0015 : 0); }
   function drnKill(){ const d=drn; if(!d) return; drn=null;
-    try{ const tt=d.ctx.currentTime; for(const p of [d.airg.gain,d.low.gain,d.glow.gain]){
-      p.cancelScheduledValues(tt); p.setValueAtTime(Math.max(.0001,p.value),tt); p.linearRampToValueAtTime(.0001,tt+.4); } }catch(e){}
-    setTimeout(()=>{ try{ d.oscs.concat(d.voice?d.voice.o:[]).forEach(o=>{try{o.stop()}catch(e){}}); d.airg.disconnect(); d.low.disconnect(); d.glow.disconnect(); }catch(e){} },600);
+    try{ const tt=d.ctx.currentTime; const gs=[d.airg.gain,d.padSum.gain]; if(d.padVoice) gs.push(d.padVoice.g.gain);
+      for(const p of gs){ p.cancelScheduledValues(tt); p.setValueAtTime(Math.max(.0001,p.value),tt); p.linearRampToValueAtTime(.0001,tt+.4); } }catch(e){}
+    setTimeout(()=>{ try{ d.oscs.concat(d.padVoice?d.padVoice.o:[]).forEach(o=>{try{o.stop()}catch(e){}}); d.airg.disconnect(); d.padSum.disconnect(); d.conv.disconnect(); }catch(e){} },600);
     if(playing&&!TITLES[station.name]) try{ startAmbience(); }catch(e){}
     if(drnWatch){ clearInterval(drnWatch); drnWatch=null; } }
   function drnOn(t){ if(drn&&drn.ctx===ctx) return; if(drn) drnKill();
@@ -1031,47 +1029,44 @@ const SONG=(()=>{
     const wnd=ctx.createOscillator(),wg=ctx.createGain(); wnd.frequency.value=.045; wg.gain.value=170; wnd.connect(wg).connect(alp.frequency); wnd.start(t);
     const brth=ctx.createOscillator(),bg=ctx.createGain(); brth.frequency.value=.07; bg.gain.value=.004; brth.connect(bg).connect(airg.gain); brth.start(t);
     asrc.connect(alp).connect(airg).connect(master); asrc.start(t);
-    const low=ctx.createGain(); low.gain.value=.0001; low.connect(P());   // hearth drone bus — ducks with the kick
-    const glow=ctx.createGain(); glow.gain.value=.55; glow.connect(P());  // bloom bus
-    drn={ctx,airg,alp,low,glow,oscs:[asrc,wnd,brth],voice:null};
-    drnSec=null; drnGrp=-1; drnAmbT=-1;
+    /* the PAD chain: voices -> shared dark lowpass (swept) -> level (breathing) -> dry + a
+       reverb send, all into the pump so the pad ducks under the kick and lives in the song */
+    const padSum=ctx.createGain(); padSum.gain.value=.0001;
+    const padLP=ctx.createBiquadFilter(); padLP.type="lowpass"; padLP.frequency.value=520; padLP.Q.value=.7; padLP.connect(padSum);
+    const swp=ctx.createOscillator(),swg=ctx.createGain(); swp.frequency.value=.035; swg.gain.value=210; swp.connect(swg).connect(padLP.frequency); swp.start(t); // slow filter sweep = drift
+    const brp=ctx.createOscillator(),brg=ctx.createGain(); brp.frequency.value=.06; brg.gain.value=.05; brp.connect(brg).connect(padSum.gain); brp.start(t);        // breathing amplitude
+    const cho=ctx.createOscillator(),chg=ctx.createGain(); cho.type="triangle"; cho.frequency.value=.19; chg.gain.value=7; cho.connect(chg); cho.start(t);            // chorus (chg -> each osc.detune)
+    const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*2.8),ctx.sampleRate);
+    for(let c=0;c<2;c++){ const dd=ir.getChannelData(c); for(let i=0;i<dd.length;i++) dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,2.6); }
+    const conv=ctx.createConvolver(); conv.buffer=ir; const wet=ctx.createGain(); wet.gain.value=.4;
+    padSum.connect(P()); padSum.connect(conv); conv.connect(wet).connect(P());
+    drn={ctx,airg,alp,padSum,padLP,conv,chorus:chg,oscs:[asrc,wnd,brth,swp,brp,cho],padVoice:null,padCur:null};
+    drnSec=null; drnAmbT=-1;
     drnWatch=setInterval(()=>{ if(!drn){ clearInterval(drnWatch); drnWatch=null; return; }
       if(!playing||drn.ctx!==ctx||!TITLES[station.name]) drnKill(); },300); }
-  function drnVoice(i,t,fade,dark){ const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=dark;
-    const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.055,t+fade);
-    const o=[]; for(const [m,w,ty] of DVOICE[i]){ const x=ctx.createOscillator(); x.type=ty; x.frequency.value=mtof(m);
-      x.detune.value=o.length%2?5:-5; const og=ctx.createGain(); og.gain.value=w; x.connect(og).connect(lp); x.start(t); o.push(x); }
-    lp.connect(g).connect(drn.low); return {g,o,lp}; }
-  /* distant bloom: a soft chord tone that rises over ~2.4s and dies over ~5s, with a faint
-     shimmer — the "high, far away" element as an event, never a held tone */
-  function drnBloom(m,t,pk){ const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t);
-    g.gain.linearRampToValueAtTime(pk,t+2.4); g.gain.exponentialRampToValueAtTime(.0001,t+7.2);
-    const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=1500;
-    const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=mtof(m);
-    const o2=ctx.createOscillator(); o2.type="sine"; o2.frequency.value=mtof(m+12); const g2=ctx.createGain(); g2.gain.value=.15;
-    const sh=ctx.createOscillator(),sg=ctx.createGain(); sh.frequency.value=.31; sg.gain.value=5; sh.connect(sg).connect(o.detune);
-    o.connect(lp); o2.connect(g2).connect(lp); lp.connect(g).connect(drn.glow);
-    [o,o2,sh].forEach(x=>{ x.start(t); x.stop(t+7.4); }); }
+  /* one pad voice = the current chord as detuned saw pairs (chorus width) + a warm low root,
+     faded in over `xf` for a slow attack; crossfaded out when the chord changes */
+  function padVoice(chName,t,xf){ const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(1,t+xf); g.connect(drn.padLP);
+    const o=[], add=(m,amp,det)=>{ const x=ctx.createOscillator(); x.type="sawtooth"; x.frequency.value=mtof(m); x.detune.value=det;
+      if(drn.chorus) drn.chorus.connect(x.detune); const og=ctx.createGain(); og.gain.value=amp; x.connect(og).connect(g); x.start(t); o.push(x); };
+    add(CH[chName].r,.3,0); add(CH[chName].r+12,.12,6);                        // warm low root + its octave
+    for(const m of CH[chName].v){ add(m,.11,-8); add(m,.11,8); }               // a detuned pair per chord tone = width
+    return {g,o}; }
   function drnStep(s,p8,t,ch){ drnOn(t); if(!drn) return;
-    const boom=s.dr==="boom", bar=Math.floor(p8/8), dark= boom?420: s.dr?340:280;
-    const per=boom?64:128, fade=boom?6:12, grp=Math.floor(p8/per);
-    if(grp!==drnGrp){ drnGrp=grp;
-      if(drn.voice){ const v=drn.voice; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(.055,t);
-        v.g.gain.linearRampToValueAtTime(.0001,t+fade); v.o.forEach(x=>x.stop(t+fade+.5)); }
-      const set= boom?[0,1]:[0,2,3,1];
-      drn.voice=drnVoice(set[grp%set.length],t,fade,dark); }
-    const every= boom?8: s.dr?4:2;   // blooms: sparse under drums, a slow overlapping canopy in the drifts
-    if(bar%every===1){ const vo=CH[ch].v, k=Math.floor(bar/every);
-      drnBloom(vo[(k*3+1)%vo.length]+(k%3===2?24:12), t, boom?.015:.022); }
-    if(s!==drnSec){ drnSec=s; const dv=s.dv||1;
-      drn.low.gain.cancelScheduledValues(t); drn.low.gain.setValueAtTime(Math.max(.0001,drn.low.gain.value),t);
-      drn.low.gain.linearRampToValueAtTime((1.3-.6*dv)*.85,t+5);
+    const boom=s.dr==="boom", bar=Math.floor(p8/8);
+    if(ch!==drn.padCur){ const xf= boom?2: s.dr?2.8:3.6;    // slow attack; longer where there's more space
+      if(drn.padVoice){ const v=drn.padVoice; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(Math.max(.0001,v.g.gain.value),t);
+        v.g.gain.linearRampToValueAtTime(.0001,t+xf); v.o.forEach(x=>x.stop(t+xf+.4)); }
+      drn.padVoice=padVoice(ch,t,xf); drn.padCur=ch; }
+    if(s!==drnSec){ drnSec=s; const op= bar<92?.62:1;
+      const pl=drn.padSum.gain, pv=(boom?.03: s.dr?.044:.058)*op;         // leaner+brighter under peaks, fuller+darker in the drifts
+      pl.cancelScheduledValues(t); pl.setValueAtTime(Math.max(.0001,pl.value),t); pl.linearRampToValueAtTime(pv,t+6);
+      const pf=drn.padLP.frequency, pc= boom?1150: s.dr?820:540;
+      pf.cancelScheduledValues(t); pf.setValueAtTime(Math.max(200,pf.value),t); pf.linearRampToValueAtTime(pc,t+6);
       const ag=drn.airg.gain, av= boom?.018: s.dr?.024:.03;
       ag.cancelScheduledValues(t); ag.setValueAtTime(Math.max(.0001,ag.value),t); ag.linearRampToValueAtTime(av,t+6);
       const af=drn.alp.frequency, ac= boom?880: s.dr?700:560;
-      af.cancelScheduledValues(t); af.setValueAtTime(Math.max(200,af.value),t); af.linearRampToValueAtTime(ac,t+6);
-      if(drn.voice&&drn.voice.lp){ const f=drn.voice.lp.frequency;
-        f.cancelScheduledValues(t); f.setValueAtTime(f.value,t); f.linearRampToValueAtTime(dark,t+5); } }
+      af.cancelScheduledValues(t); af.setValueAtTime(Math.max(200,af.value),t); af.linearRampToValueAtTime(ac,t+6); }
     const at=ambT(bar,s);
     if(at!==drnAmbT&&amb&&amb.g){ drnAmbT=at; const ag=amb.g.gain;
       ag.cancelScheduledValues(t); ag.setValueAtTime(Math.max(.0001,ag.value),t);

@@ -43,10 +43,13 @@ A copy of the music audit also lives in this repo at `docs/MUSIC_REPETITIVENESS_
 
 **SONG 001 "Late Study"** — Lo-fi Café, track 1: an authored ~30-minute song (not the old
 generative engine). Sasha rejected the 909c9cb bed ("whining tone that sounds like an
-annoying overworked computer fan… I don't like the bed's sound whatsoever"), so the bed was
-fully reworked per `docs/SONG001_BED_AUDIT.md`: the old sustained high sine ring + midrange
-drones are gone; the new bed is a dark breathing noise "air", a low D hearth drone, and
-occasional soft blooms on tones of the chord actually playing — nothing sustained above
-~300 Hz. The 30-minute arc and the 4:29 vinyl-crackle entrance are unchanged. Other
-tracks/stations still use the generative engine for A/B comparison. Awaiting Sasha's
-listening verdict on the new bed.
+annoying overworked computer fan… I don't like the bed's sound whatsoever"), audited in
+`docs/SONG001_BED_AUDIT.md`. Then Sasha clarified he wanted a "synth thing not a ring" — i.e.
+a synth PAD. Current bed (pad rework, drnStep/padVoice in index.html): the room-air brown
+noise floor + late vinyl crackle are kept, and the old hearth drone + blooms are replaced by
+a warm detuned-saw **pad** that plays the chord actually sounding — dark (lowpass ~330–1360
+Hz, swept), broadband + chorused (never a naked sine), harmony-aware, breathing, sidechained
+to the kick; fuller/darker in the drifts, leaner/brighter under peaks. Anti-fan discipline
+from the audit preserved (broadband + moving + dark, not a sustained narrowband tone). The
+30-minute arc and the 4:29 vinyl-crackle entrance are unchanged. Other tracks/stations still
+use the generative engine for A/B comparison. Awaiting Sasha's listening verdict on the pad.
