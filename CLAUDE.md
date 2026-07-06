@@ -8,13 +8,15 @@ PWA). Live site: https://salinator513.github.io/grindwave-jukebox/
 The authoritative planning + conversation history is **NOT in this repo**. It lives in the
 separate **`Salinator513/grindquest`** repo, which is the shared hub for the whole
 GRINDWAVE / GRINDQUEST effort. If a session is told to "use chatlog.md to catch up" and
-can't find it here, that's why — it's in `grindquest`, spelled `CHATLOG.md` (uppercase,
-very large).
+can't find it here, that's why — it's in `grindquest`. Since 2026-07-06 the log is split
+by project: `CHATLOG-GRINDWAVE.md` (this jukebox) and `CHATLOG-GRINDQUEST.md` (the game);
+`CHATLOG.md` there is now just a stub pointing at both.
 
 Add the repo to the session before reading it (this repo alone is not enough scope):
 
-- `CHATLOG.md` — verbatim transcript of every prompt + response (typos and all). Newest
-  entries are at the bottom, just above the `# Codex sessions` marker.
+- `CHATLOG-GRINDWAVE.md` — verbatim transcript of every GRINDWAVE prompt + response
+  (typos and all); newest entries at the bottom. `CHATLOG-GRINDQUEST.md` — same, for the
+  game track. `CHATLOG.md` — stub only (full pre-split file lives in its git history).
 - `GRINDWAVE_GOALS.md` — master backlog (music, visuals, mobile, animation, sound).
 - `GRINDWAVE_REWORK_PLAN.md` — the current rework plan built from Sasha's verbatim words.
 - `GRINDWAVE_MOOD_GOALS.md` — the Mood / Motivation / Modes system spec.
@@ -27,7 +29,8 @@ A copy of the music audit also lives in this repo at `docs/MUSIC_REPETITIVENESS_
 ## Standing rules from the log
 
 - **Log verbatim.** Every user message and every assistant response is appended, word for
-  word (typos included), to `grindquest/CHATLOG.md` — Sasha's track, above `# Codex sessions`.
+  word (typos included), to `grindquest/CHATLOG-GRINDWAVE.md` for GRINDWAVE work
+  (GRINDQUEST work goes to `CHATLOG-GRINDQUEST.md`).
 - **Preserve offline behavior.** Any change to `index.html` must keep the site offline-safe:
   the service worker (`sw.js`), `manifest.webmanifest`, and the vendored fonts in `fonts/`
   (bump the SW cache version when assets change).
