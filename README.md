@@ -4,6 +4,8 @@ Static GitHub Pages version of the GRINDWAVE generative radio player.
 
 Live site: https://salinator513.github.io/grindwave-jukebox/
 
+> **Project docs & history live in the separate [`Salinator513/grindquest`](https://github.com/Salinator513/grindquest) repo** — the verbatim `CHATLOG.md`, `GRINDWAVE_GOALS.md`, the rework plan, and the music style/tech specs. See `CLAUDE.md` for the full pointer and current status.
+
 ## Offline ZIP use
 
 1. Download the ZIP from GitHub.
